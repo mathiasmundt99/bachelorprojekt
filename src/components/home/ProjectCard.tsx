@@ -3,12 +3,20 @@ import { useNavigate } from "react-router-dom";
 
 import type { Project } from "../../types/project";
 
+// ========================================
+// PROPS
+// ========================================
+
 interface Props {
   project: Project;
   onEdit: (project: Project) => void;
   onDuplicate: (project: Project) => void;
   onDelete: (project: Project) => void;
 }
+
+// ========================================
+// FABRIC COLORS
+// ========================================
 
 const fabricColors: Record<string, string> = {
   "Antique White": "#F5F0E6",
@@ -19,6 +27,10 @@ const fabricColors: Record<string, string> = {
   Black: "#292929",
 };
 
+// ========================================
+// PROJECT CARD
+// ========================================
+
 function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
   const navigate = useNavigate();
 
@@ -26,25 +38,23 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
 
   const previewColor = fabricColors[project.fabric_color ?? ""] ?? "#F8D967";
 
+  // ========================================
   // OPEN PROJECT
+  // ========================================
+
   function handleOpenProject() {
-    navigate(`/canvas/${project.project_id}`, {
-      state: {
-        projectName: project.name,
-        width: project.width,
-        height: project.height,
-        fabricCount: project.fabric_count ?? 14,
-        fabricColor: project.fabric_color ?? "Antique White",
-        selectedPalette:
-          project.palette_id === null ? "all" : String(project.palette_id),
-      },
-    });
+    navigate(`/canvas/${project.project_id}`);
   }
+
+  // ========================================
+  // RENDER
+  // ========================================
 
   return (
     <div className={`project-card-wrapper ${isFlipped ? "flipped" : ""}`}>
       <div className="project-card-inner">
         {/* FRONT */}
+
         <article className="project-card project-card-front">
           <button
             type="button"
@@ -86,6 +96,7 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
         </article>
 
         {/* BACK */}
+
         <article className="project-card project-card-back">
           <div className="card-back-header">
             <h3>{project.name}</h3>

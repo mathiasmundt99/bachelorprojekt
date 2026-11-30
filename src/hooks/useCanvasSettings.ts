@@ -5,12 +5,16 @@ import {
   type CanvasSettings,
 } from "../types/canvasSettings";
 
-export function useCanvasSettings() {
-  const [settings, setSettings] = useState<CanvasSettings>({
+export function useCanvasSettings(
+  initialSettings: CanvasSettings | null = null,
+) {
+  const [settings, setSettings] = useState<CanvasSettings>(() => ({
     ...DEFAULT_CANVAS_SETTINGS,
-  });
+    ...initialSettings,
+  }));
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+
   const [isResizing, setIsResizing] = useState(false);
 
   function updateSettings(updates: Partial<CanvasSettings>) {

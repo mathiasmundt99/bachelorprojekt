@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import Toolbar from "../components/canvas/Toolbar";
 import ColorPalette from "../components/canvas/ColorPalette";
@@ -21,70 +21,42 @@ import { createStitchSymbolMap } from "../utils/canvas/stitchSymbols";
 import { updateProject } from "../services/projectService";
 
 import type { Pattern, Tool, HalfStitchDirection } from "../types/pattern";
-
 import type { ResizeDimensions } from "../types/canvasResize";
-
 import type { FinishProjectState } from "../types/finishProject";
+import type { Project } from "../types/project";
 
 import "../styles/CanvasPage.css";
 
 // ========================================
-// PROJECT SETTINGS
+// CANVAS PAGE PROPS
 // ========================================
-
-type ProjectSettings = Omit<
-  FinishProjectState,
-  "pattern" | "projectId" | "projectName"
-> & {
-  projectId?: number;
-  projectName?: string;
-  pattern?: Pattern;
-};
 
 type CanvasPageProps = {
+  project: Project;
+  initialPattern: Pattern;
   isActive?: boolean;
+  onProjectChange: (project: FinishProjectState) => void;
 };
-
-// ========================================
-// CREATE EMPTY PATTERN
-// ========================================
-
-function createEmptyPattern(width: number, height: number): Pattern {
-  return {
-    width,
-    height,
-
-    stitches: Array.from({ length: height }, () => Array(width).fill(null)),
-
-    halfStitches: [],
-    backstitches: [],
-    frenchKnots: [],
-  };
-}
 
 // ========================================
 // CANVAS PAGE
 // ========================================
 
-function CanvasPage({ isActive = true }: CanvasPageProps) {
+function CanvasPage({
+  project,
+  initialPattern,
+  isActive = true,
+  onProjectChange,
+}: CanvasPageProps) {
   const navigate = useNavigate();
-  const location = useLocation();
-  const params = useParams();
 
-  const projectId = Number(params.projectId ?? params.id);
-
-  const projectSettings = location.state as ProjectSettings | null;
-
-  const width = projectSettings?.width ?? 30;
-  const height = projectSettings?.height ?? 30;
+  const projectId = project.project_id;
 
   // ========================================
   // PROJECT NAME
   // ========================================
 
-  const [projectName, setProjectName] = useState(
-    projectSettings?.projectName ?? "Untitled project",
-  );
+  const [projectName, setProjectName] = useState(project.name);
 
   const [isEditingName, setIsEditingName] = useState(false);
 
@@ -126,8 +98,8 @@ function CanvasPage({ isActive = true }: CanvasPageProps) {
   const { allColors, palettes, loading, error, loadPalettes } =
     useColorPalettes();
 
-  const [selectedPaletteId, setSelectedPaletteId] = useState(
-    () => projectSettings?.selectedPalette ?? "all",
+  const [selectedPaletteId, setSelectedPaletteId] = useState(() =>
+    project.palette_id === null ? "all" : String(project.palette_id),
   );
 
   const [paletteSaving, setPaletteSaving] = useState(false);
@@ -198,7 +170,7 @@ function CanvasPage({ isActive = true }: CanvasPageProps) {
     toggleSettings,
     closeSettings,
     toggleResize,
-  } = useCanvasSettings();
+  } = useCanvasSettings(project.canvas_settings);
 
   // ========================================
   // CANVAS RESIZE
@@ -211,10 +183,6 @@ function CanvasPage({ isActive = true }: CanvasPageProps) {
   // PATTERN HISTORY
   // ========================================
 
-  const initialPatternRef = useRef<Pattern>(
-    projectSettings?.pattern ?? createEmptyPattern(width, height),
-  );
-
   const {
     pattern,
     setPattern,
@@ -224,7 +192,40 @@ function CanvasPage({ isActive = true }: CanvasPageProps) {
     redo,
     canUndo,
     canRedo,
-  } = usePatternHistory(initialPatternRef.current, isActive);
+  } = usePatternHistory(initialPattern, isActive);
+
+  // ========================================
+  // CURRENT PROJECT STATE
+  // ========================================
+
+  const currentProject = useMemo<FinishProjectState>(
+    () => ({
+      projectId,
+      projectName,
+
+      width: pattern.width,
+      height: pattern.height,
+
+      fabricCount: project.fabric_count ?? 14,
+      fabricColor: project.fabric_color ?? "Antique White",
+
+      selectedPalette: selectedPaletteId,
+
+      pattern,
+    }),
+    [
+      projectId,
+      projectName,
+      project.fabric_count,
+      project.fabric_color,
+      selectedPaletteId,
+      pattern,
+    ],
+  );
+
+  useEffect(() => {
+    onProjectChange(currentProject);
+  }, [currentProject, onProjectChange]);
 
   // ========================================
   // REFERENCE IMAGE
@@ -382,6 +383,7 @@ function CanvasPage({ isActive = true }: CanvasPageProps) {
 
     redo();
   }
+
   // ========================================
   // NAVIGATION
   // ========================================
@@ -395,29 +397,9 @@ function CanvasPage({ isActive = true }: CanvasPageProps) {
   function handleFinish() {
     if (navigationDisabled) return;
 
-    if (!Number.isInteger(projectId) || projectId <= 0) {
-      window.alert("Project ID is missing.");
-      return;
-    }
+    onProjectChange(currentProject);
 
-    const finishProject: FinishProjectState = {
-      projectId,
-      projectName,
-
-      width: pattern.width,
-      height: pattern.height,
-
-      fabricCount: projectSettings?.fabricCount ?? 14,
-      fabricColor: projectSettings?.fabricColor ?? "Antique White",
-
-      selectedPalette: selectedPaletteId,
-
-      pattern,
-    };
-
-    navigate(`/finished/${projectId}`, {
-      state: finishProject,
-    });
+    navigate(`/finished/${projectId}`);
   }
 
   // ========================================

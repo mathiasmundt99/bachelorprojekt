@@ -1,5 +1,16 @@
 import type { Pattern } from "../../types/pattern";
-import dmcColors from "../../data/dmc-colors.json";
+import type { CanvasSettings } from "../../types/canvasSettings";
+import type { DMCColor } from "../../services/colorPaletteService";
+
+import { createDmcCodeMap } from "../colors/colorUtils";
+
+import { createStitchSymbolMap, getStitchSymbol } from "./stitchSymbols";
+
+import { drawPattern, CELL_SIZE, type Viewport } from "./drawPattern";
+
+// ========================================
+// TYPES
+// ========================================
 
 export type FinishDisplayMode = "numbers" | "symbols" | "colors";
 
@@ -7,180 +18,225 @@ export type FinishColor = {
   hex: string;
   code: string;
   name: string;
-  count: number;
   symbol: string;
+
+  count: number;
+
+  fullStitches: number;
+  halfStitches: number;
+  backstitches: number;
+  frenchKnots: number;
 };
 
-const CELL_SIZE = 24;
+type StitchCountType =
+  | "fullStitches"
+  | "halfStitches"
+  | "backstitches"
+  | "frenchKnots";
 
-const SYMBOLS = [
-  "●",
-  "■",
-  "▲",
-  "◆",
-  "✚",
-  "✦",
-  "★",
-  "○",
-  "□",
-  "△",
-  "◇",
-  "×",
-  "+",
-  "=",
-  "#",
-  "@",
-  "%",
-  "&",
-  "A",
-  "B",
-  "C",
-  "D",
-  "E",
-  "F",
-  "G",
-  "H",
-  "J",
-  "K",
-  "M",
-  "N",
-  "P",
-  "R",
-];
+// ========================================
+// COLOR STATISTICS
+// ========================================
 
-export function getFinishColors(pattern: Pattern): FinishColor[] {
-  const counts = new Map<string, number>();
+export function getFinishColors(
+  pattern: Pattern,
+  allColors: DMCColor[],
+): FinishColor[] {
+  const dmcCodeByHex = createDmcCodeMap(allColors);
+
+  const stitchSymbols = createStitchSymbolMap(dmcCodeByHex);
+
+  const dmcLookup = new Map(
+    allColors.map((color) => [color.hex.toLowerCase(), color]),
+  );
+
+  const counts = new Map<string, FinishColor>();
+
+  function addColor(color: string, stitchType: StitchCountType) {
+    const hex = color.toLowerCase();
+
+    let entry = counts.get(hex);
+
+    if (!entry) {
+      const dmc = dmcLookup.get(hex);
+
+      entry = {
+        hex,
+        code: dmc?.code ?? hex,
+        name: dmc?.name ?? "Custom color",
+
+        symbol: getStitchSymbol(hex, stitchSymbols),
+
+        count: 0,
+
+        fullStitches: 0,
+        halfStitches: 0,
+        backstitches: 0,
+        frenchKnots: 0,
+      };
+
+      counts.set(hex, entry);
+    }
+
+    entry.count += 1;
+    entry[stitchType] += 1;
+  }
+
+  // FULL STITCHES
 
   for (const row of pattern.stitches) {
     for (const color of row) {
       if (!color) continue;
 
-      const hex = color.toLowerCase();
-      counts.set(hex, (counts.get(hex) ?? 0) + 1);
+      addColor(color, "fullStitches");
     }
   }
 
-  return [...counts.entries()]
-    .sort(([a], [b]) => {
-      const aCode =
-        dmcColors.find((item) => item.hex.toLowerCase() === a)?.code ?? a;
-      const bCode =
-        dmcColors.find((item) => item.hex.toLowerCase() === b)?.code ?? b;
+  // HALF STITCHES
 
-      return aCode.localeCompare(bCode, undefined, { numeric: true });
-    })
-    .map(([hex, count], index) => {
-      const dmc = dmcColors.find((item) => item.hex.toLowerCase() === hex);
-
-      return {
-        hex,
-        code: dmc?.code ?? hex,
-        name: dmc?.name ?? "Custom color",
-        count,
-        symbol: SYMBOLS[index % SYMBOLS.length],
-      };
-    });
-}
-
-function textColor(hex: string): string {
-  const value = hex.replace("#", "");
-
-  if (!/^[0-9a-f]{6}$/i.test(value)) {
-    return "#202020";
+  for (const stitch of pattern.halfStitches ?? []) {
+    addColor(stitch.color, "halfStitches");
   }
 
-  const r = parseInt(value.slice(0, 2), 16);
-  const g = parseInt(value.slice(2, 4), 16);
-  const b = parseInt(value.slice(4, 6), 16);
+  // BACKSTITCHES
 
-  return (r * 299 + g * 587 + b * 114) / 1000 < 150 ? "#ffffff" : "#202020";
+  for (const stitch of pattern.backstitches ?? []) {
+    addColor(stitch.color, "backstitches");
+  }
+
+  // FRENCH KNOTS
+
+  for (const knot of pattern.frenchKnots ?? []) {
+    addColor(knot.color, "frenchKnots");
+  }
+
+  // SORT BY DMC CODE
+
+  return [...counts.values()].sort(
+    (a, b) =>
+      a.code.localeCompare(b.code, undefined, {
+        numeric: true,
+      }) || a.hex.localeCompare(b.hex),
+  );
 }
+
+// ========================================
+// RENDER OPTIONS
+// ========================================
 
 type RenderOptions = {
   canvas: HTMLCanvasElement;
   pattern: Pattern;
-  colors: FinishColor[];
+
+  allColors: DMCColor[];
+
   mode: FinishDisplayMode;
   highlightedHex: string | null;
-  cellSize?: number;
+
+  viewport?: Viewport;
+
+  width?: number;
+  height?: number;
+
+  forExport?: boolean;
 };
+
+// ========================================
+// RENDER FINISHED PATTERN
+// ========================================
 
 export function renderFinishPattern({
   canvas,
   pattern,
-  colors,
+  allColors,
   mode,
   highlightedHex,
-  cellSize = CELL_SIZE,
+
+  viewport,
+
+  width,
+  height,
+
+  forExport = false,
 }: RenderOptions) {
-  canvas.width = pattern.width * cellSize;
-  canvas.height = pattern.height * cellSize;
+  const dmcCodeByHex = createDmcCodeMap(allColors);
 
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  const stitchSymbols = createStitchSymbolMap(dmcCodeByHex);
 
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const settings: CanvasSettings = {
+    displayMode: mode,
 
-  const colorLookup = new Map(colors.map((color) => [color.hex, color]));
+    showGrid: true,
+    showMajorGrid: true,
+    majorGridInterval: 10,
+  };
 
-  for (let y = 0; y < pattern.height; y++) {
-    for (let x = 0; x < pattern.width; x++) {
-      const originalHex = pattern.stitches[y][x];
-      if (!originalHex) continue;
+  const padding = CELL_SIZE;
 
-      const hex = originalHex.toLowerCase();
-      const info = colorLookup.get(hex);
-
-      const isDimmed = highlightedHex !== null && highlightedHex !== hex;
-
-      const left = x * cellSize;
-      const top = y * cellSize;
-
-      ctx.fillStyle = isDimmed ? "#f0f0f0" : originalHex;
-      ctx.fillRect(left, top, cellSize, cellSize);
-
-      if (isDimmed || !info || mode === "colors") continue;
-
-      ctx.fillStyle = textColor(originalHex);
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      if (mode === "numbers") {
-        ctx.font = `bold ${cellSize * 0.39}px Arial`;
-        ctx.fillText(
-          info.code,
-          left + cellSize / 2,
-          top + cellSize / 2,
-          cellSize - 2,
-        );
-      } else {
-        ctx.font = `bold ${cellSize * 0.65}px Arial`;
-        ctx.fillText(info.symbol, left + cellSize / 2, top + cellSize / 2);
+  const renderViewport: Viewport = forExport
+    ? {
+        zoom: 1,
+        offsetX: padding,
+        offsetY: padding,
       }
-    }
-  }
+    : (viewport ?? {
+        zoom: 1,
+        offsetX: padding,
+        offsetY: padding,
+      });
 
-  // Grid lines
-  for (let x = 0; x <= pattern.width; x++) {
-    const major = x % 10 === 0;
+  const renderWidth = forExport
+    ? pattern.width * CELL_SIZE + padding * 2
+    : (width ?? pattern.width * CELL_SIZE + padding * 2);
 
-    ctx.beginPath();
-    ctx.strokeStyle = major ? "#444444" : "#c5c5c5";
-    ctx.lineWidth = major ? 1.6 : 0.5;
-    ctx.moveTo(x * cellSize, 0);
-    ctx.lineTo(x * cellSize, canvas.height);
-    ctx.stroke();
-  }
+  const renderHeight = forExport
+    ? pattern.height * CELL_SIZE + padding * 2
+    : (height ?? pattern.height * CELL_SIZE + padding * 2);
 
-  for (let y = 0; y <= pattern.height; y++) {
-    const major = y % 10 === 0;
+  drawPattern({
+    canvas,
+    pattern,
 
-    ctx.beginPath();
-    ctx.strokeStyle = major ? "#444444" : "#c5c5c5";
-    ctx.lineWidth = major ? 1.6 : 0.5;
-    ctx.moveTo(0, y * cellSize);
-    ctx.lineTo(canvas.width, y * cellSize);
-    ctx.stroke();
+    viewport: renderViewport,
+
+    width: renderWidth,
+    height: renderHeight,
+
+    settings,
+
+    dmcCodeByHex,
+    stitchSymbols,
+
+    highlightedHex: forExport ? null : highlightedHex,
+
+    forceLabels: forExport,
+
+    showCoordinates: true,
+
+    pixelRatio: forExport ? 1 : window.devicePixelRatio || 1,
+
+    referenceImage: null,
+    imageElement: null,
+    backstitchPreview: null,
+  });
+
+  // WHITE EXPORT BACKGROUND
+
+  if (forExport) {
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) return;
+
+    ctx.save();
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+    ctx.globalCompositeOperation = "destination-over";
+
+    ctx.fillStyle = "#ffffff";
+
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.restore();
   }
 }

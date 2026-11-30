@@ -37,6 +37,11 @@ type DrawPatternOptions = {
   backstitchPreview?: BackstitchPreview | null;
   referenceImage?: ReferenceImage | null;
   imageElement?: HTMLImageElement | null;
+
+  highlightedHex?: string | null;
+  forceLabels?: boolean;
+  showCoordinates?: boolean;
+  pixelRatio?: number;
 };
 
 export function drawPattern({
@@ -51,12 +56,17 @@ export function drawPattern({
   backstitchPreview,
   referenceImage = null,
   imageElement = null,
+
+  highlightedHex = null,
+  forceLabels = false,
+  showCoordinates = true,
+  pixelRatio = window.devicePixelRatio || 1,
 }: DrawPatternOptions) {
   const ctx = canvas.getContext("2d");
 
   if (!ctx || width <= 0 || height <= 0) return;
 
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = pixelRatio;
 
   const pixelWidth = Math.round(width * dpr);
   const pixelHeight = Math.round(height * dpr);
@@ -88,6 +98,16 @@ export function drawPattern({
 
   const patternWidth = pattern.width * CELL_SIZE;
   const patternHeight = pattern.height * CELL_SIZE;
+  function getDisplayColor(color: string): string {
+    if (
+      highlightedHex !== null &&
+      color.toLowerCase() !== highlightedHex.toLowerCase()
+    ) {
+      return "#e5e5e5";
+    }
+
+    return color;
+  }
 
   // ========================================
   // PATTERN BACKGROUND
@@ -118,7 +138,7 @@ export function drawPattern({
 
       if (!color) continue;
 
-      ctx.fillStyle = color;
+      ctx.fillStyle = getDisplayColor(color);
 
       ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
     }
@@ -132,7 +152,7 @@ export function drawPattern({
     const x = stitch.x * CELL_SIZE;
     const y = stitch.y * CELL_SIZE;
 
-    ctx.fillStyle = stitch.color;
+    ctx.fillStyle = getDisplayColor(stitch.color);
     ctx.beginPath();
 
     switch (stitch.direction) {
@@ -189,6 +209,8 @@ export function drawPattern({
     zoom: viewport.zoom,
     dmcCodeByHex,
     stitchSymbols,
+    forceLabels,
+    highlightedHex,
   });
 
   // ========================================
@@ -202,7 +224,7 @@ export function drawPattern({
   ctx.lineWidth = CELL_SIZE * 0.12;
 
   for (const stitch of pattern.backstitches ?? []) {
-    ctx.strokeStyle = stitch.color;
+    ctx.strokeStyle = getDisplayColor(stitch.color);
 
     ctx.beginPath();
 
@@ -220,7 +242,7 @@ export function drawPattern({
   // ========================================
 
   for (const knot of pattern.frenchKnots ?? []) {
-    ctx.fillStyle = knot.color;
+    ctx.fillStyle = getDisplayColor(knot.color);
 
     ctx.beginPath();
 
@@ -292,6 +314,8 @@ export function drawPattern({
   // ========================================
   // COLUMN AND ROW NUMBERS
   // ========================================
+
+  if (!showCoordinates) return;
 
   ctx.save();
 

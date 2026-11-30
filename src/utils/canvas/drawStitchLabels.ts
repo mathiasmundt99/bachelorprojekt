@@ -12,6 +12,9 @@ type DrawStitchLabelsOptions = {
   zoom: number;
   dmcCodeByHex: ReadonlyMap<string, string>;
   stitchSymbols: ReadonlyMap<string, string>;
+
+  forceLabels?: boolean;
+  highlightedHex?: string | null;
 };
 
 export function drawStitchLabels({
@@ -22,6 +25,8 @@ export function drawStitchLabels({
   zoom,
   dmcCodeByHex,
   stitchSymbols,
+  forceLabels = false,
+  highlightedHex = null,
 }: DrawStitchLabelsOptions) {
   if (settings.displayMode === "colors") return;
 
@@ -31,6 +36,13 @@ export function drawStitchLabels({
     }
 
     return getDmcCode(color, dmcCodeByHex);
+  }
+
+  function shouldShowLabel(color: string): boolean {
+    return (
+      highlightedHex === null ||
+      color.toLowerCase() === highlightedHex.toLowerCase()
+    );
   }
 
   ctx.save();
@@ -46,7 +58,7 @@ export function drawStitchLabels({
   // FULL STITCH LABELS
   // ========================================
 
-  if (zoom >= 0.75) {
+  if (forceLabels || zoom >= 0.75) {
     ctx.font =
       settings.displayMode === "symbols" ? "bold 14px Arial" : "bold 9px Arial";
 
@@ -54,7 +66,7 @@ export function drawStitchLabels({
       for (let x = 0; x < pattern.width; x++) {
         const color = pattern.stitches[y][x];
 
-        if (!color) continue;
+        if (!color || !shouldShowLabel(color)) continue;
 
         if (halfStitchCells.has(`${x},${y}`)) {
           continue;
@@ -80,11 +92,13 @@ export function drawStitchLabels({
   // HALF STITCH LABELS
   // ========================================
 
-  if (zoom >= 1.25) {
+  if (forceLabels || zoom >= 1.25) {
     ctx.font =
       settings.displayMode === "symbols" ? "bold 10px Arial" : "bold 7px Arial";
 
     for (const stitch of pattern.halfStitches ?? []) {
+      if (!shouldShowLabel(stitch.color)) continue;
+
       const label = getLabel(stitch.color);
 
       if (!label) continue;
