@@ -6,7 +6,7 @@ import type { CanvasSettings } from "../types/canvasSettings";
 import type { StoredReferenceImage } from "../types/referenceImage";
 
 // ========================================
-// TYPES
+// PROJECT INPUT
 // ========================================
 
 export interface ProjectInput {
@@ -16,12 +16,13 @@ export interface ProjectInput {
   fabric_count: number;
   fabric_color: string;
   palette_id: number | null;
+
+  pattern_data?: Pattern | null;
+  canvas_settings?: CanvasSettings | null;
 }
 
 export type UpdateProjectInput = Partial<
   ProjectInput & {
-    pattern_data: Pattern | null;
-    canvas_settings: CanvasSettings | null;
     reference_image: StoredReferenceImage | null;
   }
 >;
@@ -36,7 +37,9 @@ async function checkAuthenticatedUser() {
     error,
   } = await supabase.auth.getUser();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
 
   if (!user) {
     throw new Error("Du skal være logget ind.");
@@ -46,7 +49,7 @@ async function checkAuthenticatedUser() {
 }
 
 // ========================================
-// VALIDATION
+// VALIDATE PROJECT ID
 // ========================================
 
 function validateProjectId(projectId: number) {
@@ -56,7 +59,7 @@ function validateProjectId(projectId: number) {
 }
 
 // ========================================
-// CREATE - OPRET PROJEKT
+// CREATE PROJECT
 // ========================================
 
 export async function createProject(project: ProjectInput): Promise<Project> {
@@ -73,7 +76,6 @@ export async function createProject(project: ProjectInput): Promise<Project> {
 
   if (error) {
     console.error("Fejl ved oprettelse af projekt:", error.message);
-
     throw error;
   }
 
@@ -81,7 +83,7 @@ export async function createProject(project: ProjectInput): Promise<Project> {
 }
 
 // ========================================
-// READ - HENT BRUGERENS PROJEKTER
+// GET USER PROJECTS
 // ========================================
 
 export async function getUserProjects(): Promise<Project[]> {
@@ -91,11 +93,10 @@ export async function getUserProjects(): Promise<Project[]> {
     .from("projects")
     .select("*")
     .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
+    .order("updated_at", { ascending: false, nullsFirst: false });
 
   if (error) {
     console.error("Fejl ved hentning af projekter:", error.message);
-
     throw error;
   }
 
@@ -103,7 +104,7 @@ export async function getUserProjects(): Promise<Project[]> {
 }
 
 // ========================================
-// READ - HENT ET BESTEMT PROJEKT
+// GET PROJECT BY ID
 // ========================================
 
 export async function getProjectById(projectId: number): Promise<Project> {
@@ -120,7 +121,6 @@ export async function getProjectById(projectId: number): Promise<Project> {
 
   if (error) {
     console.error("Fejl ved hentning af projekt:", error.message);
-
     throw error;
   }
 
@@ -132,7 +132,7 @@ export async function getProjectById(projectId: number): Promise<Project> {
 }
 
 // ========================================
-// UPDATE - REDIGER PROJEKT
+// UPDATE PROJECT
 // ========================================
 
 export async function updateProject(
@@ -157,7 +157,6 @@ export async function updateProject(
 
   if (error) {
     console.error("Fejl ved opdatering af projekt:", error.message);
-
     throw error;
   }
 
@@ -169,7 +168,7 @@ export async function updateProject(
 }
 
 // ========================================
-// DELETE - SLET PROJEKT
+// DELETE PROJECT
 // ========================================
 
 export async function deleteProject(projectId: number): Promise<Project> {
@@ -187,7 +186,6 @@ export async function deleteProject(projectId: number): Promise<Project> {
 
   if (error) {
     console.error("Fejl ved sletning af projekt:", error.message);
-
     throw error;
   }
 

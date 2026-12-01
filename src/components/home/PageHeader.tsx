@@ -10,7 +10,7 @@ function PageHeader({ projectCount }: Props) {
           {String(projectCount).padStart(2, "0")} IN PROGRESS
         </span>
 
-        <h1>Your projects</h1>
+        <h1>YOUR PROJECTS</h1>
       </div>
     </div>
   );

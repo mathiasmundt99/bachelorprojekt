@@ -9,6 +9,22 @@ import type { Project } from "../types/project";
 export type ProjectSortOrder = "newest" | "oldest" | "name-asc" | "name-desc";
 
 // ========================================
+// PROJECT TIMESTAMP
+// ========================================
+
+function getProjectTimestamp(project: Project): number {
+  const timestamp = project.updated_at ?? project.created_at;
+
+  if (!timestamp) {
+    return 0;
+  }
+
+  const time = new Date(timestamp).getTime();
+
+  return Number.isFinite(time) ? time : 0;
+}
+
+// ========================================
 // PROJECT FILTERS HOOK
 // ========================================
 
@@ -32,12 +48,14 @@ export function useProjectFilters(projects: Project[]) {
       switch (sortOrder) {
         case "newest":
           return (
-            new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+            getProjectTimestamp(b) - getProjectTimestamp(a) ||
+            b.project_id - a.project_id
           );
 
         case "oldest":
           return (
-            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+            getProjectTimestamp(a) - getProjectTimestamp(b) ||
+            a.project_id - b.project_id
           );
 
         case "name-asc":
