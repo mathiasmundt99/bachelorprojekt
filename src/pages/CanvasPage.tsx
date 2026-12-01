@@ -14,11 +14,14 @@ import { useColorPalettes } from "../hooks/useColorPalettes";
 import { useCanvasSettings } from "../hooks/useCanvasSettings";
 import { useReferenceImage } from "../hooks/useReferenceImage";
 
+import {
+  useProjectAutosave,
+  type ProjectAutosaveData,
+} from "../hooks/useProjectAutosave";
+
 import { swapColors } from "../utils/canvas/swapColors";
 import { createDmcCodeMap } from "../utils/colors/colorUtils";
 import { createStitchSymbolMap } from "../utils/canvas/stitchSymbols";
-
-import { updateProject } from "../services/projectService";
 
 import type { Pattern, Tool, HalfStitchDirection } from "../types/pattern";
 import type { ResizeDimensions } from "../types/canvasResize";
@@ -51,6 +54,9 @@ function CanvasPage({
   const navigate = useNavigate();
 
   const projectId = project.project_id;
+
+  const fabricCount = project.fabric_count ?? 14;
+  const fabricColor = project.fabric_color ?? "Antique White";
 
   // ========================================
   // PROJECT NAME
@@ -102,10 +108,6 @@ function CanvasPage({
     project.palette_id === null ? "all" : String(project.palette_id),
   );
 
-  const [paletteSaving, setPaletteSaving] = useState(false);
-
-  const [paletteSaveError, setPaletteSaveError] = useState("");
-
   const dmcCodeByHex = useMemo(() => createDmcCodeMap(allColors), [allColors]);
 
   const stitchSymbols = useMemo(
@@ -113,38 +115,20 @@ function CanvasPage({
     [dmcCodeByHex],
   );
 
-  async function handlePaletteChange(paletteId: string) {
-    if (paletteSaving || paletteId === selectedPaletteId) {
+  function handlePaletteChange(paletteId: string) {
+    if (paletteId === selectedPaletteId) {
       return;
     }
 
-    const previousPalette = selectedPaletteId;
+    if (paletteId !== "all") {
+      const numericId = Number(paletteId);
+
+      if (!Number.isSafeInteger(numericId) || numericId <= 0) {
+        return;
+      }
+    }
 
     setSelectedPaletteId(paletteId);
-    setPaletteSaveError("");
-
-    if (!Number.isInteger(projectId) || projectId <= 0) {
-      setSelectedPaletteId(previousPalette);
-      setPaletteSaveError("Project ID is missing.");
-
-      return;
-    }
-
-    try {
-      setPaletteSaving(true);
-
-      await updateProject(projectId, {
-        palette_id: paletteId === "all" ? null : Number(paletteId),
-      });
-    } catch (err) {
-      console.error("Error saving palette:", err);
-
-      setSelectedPaletteId(previousPalette);
-
-      setPaletteSaveError("Could not save the selected palette.");
-    } finally {
-      setPaletteSaving(false);
-    }
   }
 
   // ========================================
@@ -190,6 +174,7 @@ function CanvasPage({
     endStroke,
     undo,
     redo,
+    isDrawing,
     canUndo,
     canRedo,
   } = usePatternHistory(initialPattern, isActive);
@@ -206,8 +191,8 @@ function CanvasPage({
       width: pattern.width,
       height: pattern.height,
 
-      fabricCount: project.fabric_count ?? 14,
-      fabricColor: project.fabric_color ?? "Antique White",
+      fabricCount,
+      fabricColor,
 
       selectedPalette: selectedPaletteId,
 
@@ -216,8 +201,8 @@ function CanvasPage({
     [
       projectId,
       projectName,
-      project.fabric_count,
-      project.fabric_color,
+      fabricCount,
+      fabricColor,
       selectedPaletteId,
       pattern,
     ],
@@ -256,6 +241,62 @@ function CanvasPage({
     shiftImage,
     removeImage,
   } = useReferenceImage(pattern.width, pattern.height);
+
+  // ========================================
+  // PROJECT AUTOSAVE
+  // ========================================
+
+  const autosaveData = useMemo<ProjectAutosaveData>(
+    () => ({
+      name: projectName,
+
+      width: pattern.width,
+      height: pattern.height,
+
+      fabric_count: fabricCount,
+      fabric_color: fabricColor,
+
+      palette_id:
+        selectedPaletteId === "all" ? null : Number(selectedPaletteId),
+
+      pattern_data: pattern,
+
+      canvas_settings: settings,
+    }),
+    [
+      projectName,
+      pattern,
+      fabricCount,
+      fabricColor,
+      selectedPaletteId,
+      settings,
+    ],
+  );
+
+  const autosavePaused =
+    isDrawing || resizeDimensions !== null || isImageDragging;
+
+  const {
+    status: saveStatus,
+    saveError,
+    flushSave,
+    retrySave,
+  } = useProjectAutosave({
+    projectId,
+    data: autosaveData,
+    paused: autosavePaused,
+  });
+
+  // ========================================
+  // SAVE STATUS LABEL
+  // ========================================
+
+  const saveStatusLabels = {
+    saved: "All changes saved",
+    unsaved: "Unsaved changes",
+    saving: "Saving changes...",
+    error: "Save failed",
+  };
 
   // ========================================
   // SWAP TOOL
@@ -370,7 +411,8 @@ function CanvasPage({
   // HISTORY HANDLERS
   // ========================================
 
-  const historyDisabled = resizeDimensions !== null || isImageDragging;
+  const historyDisabled =
+    resizeDimensions !== null || isImageDragging || isDrawing;
 
   function handleUndo() {
     if (historyDisabled) return;
@@ -388,18 +430,46 @@ function CanvasPage({
   // NAVIGATION
   // ========================================
 
+  const [isNavigating, setIsNavigating] = useState(false);
+
+  const navigationLockRef = useRef(false);
+
   const navigationDisabled =
-    paletteSaving ||
+    isNavigating ||
+    isEditingName ||
+    isDrawing ||
     imageLoading ||
     isImageDragging ||
     resizeDimensions !== null;
 
+  async function handleNavigation(destination: string) {
+    if (navigationDisabled || navigationLockRef.current) {
+      return;
+    }
+
+    navigationLockRef.current = true;
+    setIsNavigating(true);
+
+    try {
+      const success = await flushSave();
+
+      if (!success) {
+        return;
+      }
+
+      navigate(destination);
+    } finally {
+      navigationLockRef.current = false;
+      setIsNavigating(false);
+    }
+  }
+
+  function handleBackHome() {
+    void handleNavigation("/");
+  }
+
   function handleFinish() {
-    if (navigationDisabled) return;
-
-    onProjectChange(currentProject);
-
-    navigate(`/finished/${projectId}`);
+    void handleNavigation(`/finished/${projectId}`);
   }
 
   // ========================================
@@ -414,7 +484,7 @@ function CanvasPage({
         <button
           type="button"
           className="back-button"
-          onClick={() => navigate("/")}
+          onClick={handleBackHome}
           disabled={navigationDisabled}>
           <span className="material-symbols-sharp">arrow_back</span>
           Back to home
@@ -444,6 +514,7 @@ function CanvasPage({
               type="button"
               className="project-name-button"
               onClick={startEditingName}
+              disabled={isNavigating}
               title="Edit project name">
               <span>{projectName}</span>
 
@@ -452,16 +523,26 @@ function CanvasPage({
           )}
         </div>
 
-        <div className="save-status" aria-live="polite">
-          <span className="save-indicator" />
+        <div
+          className={`save-status save-status--${saveStatus}`}
+          title={saveError || undefined}>
+          <span className="save-indicator" aria-hidden="true" />
 
-          {paletteSaving
-            ? "Saving palette..."
-            : paletteSaveError
-              ? paletteSaveError
-              : imageLoading
-                ? "Loading image..."
-                : "Editing project"}
+          <span role="status" aria-live="polite">
+            {saveStatusLabels[saveStatus]}
+          </span>
+
+          {saveStatus === "error" && (
+            <button
+              type="button"
+              className="save-retry-button"
+              onClick={() => void retrySave()}
+              disabled={autosavePaused || isNavigating}
+              title={saveError}>
+              <span className="material-symbols-sharp">refresh</span>
+              Retry
+            </button>
+          )}
         </div>
 
         <button
@@ -476,7 +557,7 @@ function CanvasPage({
 
       {/* EDITOR LAYOUT */}
 
-      <div className="editor-layout">
+      <div className="editor-layout" inert={isNavigating}>
         {/* LEFT SIDEBAR */}
 
         <aside className="left-sidebar">
@@ -586,7 +667,7 @@ function CanvasPage({
             loading={loading}
             error={error}
             onPalettesUpdated={loadPalettes}
-            paletteSaving={paletteSaving}
+            paletteSaving={false}
           />
         </aside>
       </div>

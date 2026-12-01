@@ -202,6 +202,10 @@ export function usePatternHistory(initialPattern: Pattern, isActive = true) {
     };
   }, [undo, redo, isActive]);
 
+  // ========================================
+  // RETURN HISTORY STATE
+  // ========================================
+
   return {
     pattern: history.present,
     setPattern,
@@ -209,6 +213,7 @@ export function usePatternHistory(initialPattern: Pattern, isActive = true) {
     endStroke,
     undo,
     redo,
+    isDrawing: history.strokeStart !== null,
     canUndo: history.strokeStart === null && history.past.length > 0,
     canRedo: history.strokeStart === null && history.future.length > 0,
   };
