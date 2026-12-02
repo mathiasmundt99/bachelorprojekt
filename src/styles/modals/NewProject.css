@@ -440,3 +440,49 @@
   outline: 3px solid #f04f98;
   outline-offset: 3px;
 }
+
+.new-project-palette-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.new-project-palette-select {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.new-project-palette-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 12px;
+}
+
+.new-project-palette-actions button {
+  padding: 8px 10px;
+  border: 2px solid #202020;
+  background: #ffca45;
+  color: #202020;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.new-project-palette-actions button:last-child {
+  background: #f04f98;
+}
+
+.new-project-palette-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
