@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import CreatePaletteModal from "./CreatePaletteModal";
+import EditPaletteModal from "./EditPaletteModal";
 
 import type { CustomPalette } from "../../types/palette";
 import type { Project } from "../../types/project";
@@ -9,6 +10,8 @@ import type { Project } from "../../types/project";
 import { useColorPalettes } from "../../hooks/useColorPalettes";
 
 import { createProject, updateProject } from "../../services/projectService";
+
+import { deleteColorPalette } from "../../services/colorPaletteService";
 
 import "../../styles/modals/NewProject.css";
 
@@ -39,15 +42,18 @@ function NewProjectModal({
   const isEditing = Boolean(project);
 
   // PROJECT NAME
+
   const [projectName, setProjectName] = useState(
     project?.name ?? "Untitled Project",
   );
 
   // PATTERN SIZE
+
   const [width, setWidth] = useState(project?.width ?? 100);
   const [height, setHeight] = useState(project?.height ?? 80);
 
   // FABRIC
+
   const [fabricCount, setFabricCount] = useState(project?.fabric_count ?? 14);
 
   const [fabricColor, setFabricColor] = useState(
@@ -55,6 +61,7 @@ function NewProjectModal({
   );
 
   // COLOR PALETTE
+
   const [selectedPalette, setSelectedPalette] = useState(
     project?.palette_id == null ? "all" : String(project.palette_id),
   );
@@ -68,17 +75,32 @@ function NewProjectModal({
   } = useColorPalettes();
 
   // PROJECT
+
   const [isCreatingProject, setIsCreatingProject] = useState(false);
   const [createError, setCreateError] = useState("");
 
-  // CREATE PALETTE MODAL
+  // PALETTE MODALS
+
   const [isCreatingPalette, setIsCreatingPalette] = useState(false);
+  const [editingPaletteId, setEditingPaletteId] = useState<number | null>(null);
+
+  // PALETTE DELETE
+
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+
+  const [deletingPaletteId, setDeletingPaletteId] = useState<number | null>(
+    null,
+  );
+
+  const [paletteActionError, setPaletteActionError] = useState("");
 
   // SIZE CALCULATOR
+
   const widthInCm = (width / fabricCount) * 2.54;
   const heightInCm = (height / fabricCount) * 2.54;
 
   // SAVE NEW PALETTE
+
   const handlePaletteSave = async (palette: CustomPalette) => {
     await loadPalettes();
 
@@ -86,7 +108,36 @@ function NewProjectModal({
     setIsCreatingPalette(false);
   };
 
+  // DELETE PALETTE
+
+  const handleDeletePalette = async (paletteId: number) => {
+    try {
+      setDeletingPaletteId(paletteId);
+      setPaletteActionError("");
+
+      await deleteColorPalette(paletteId);
+
+      // Reset selection if the deleted palette was selected
+      if (selectedPalette === String(paletteId)) {
+        setSelectedPalette("all");
+      }
+
+      await loadPalettes();
+
+      setConfirmDeleteId(null);
+    } catch (error) {
+      console.error("Error deleting palette:", error);
+
+      setPaletteActionError(
+        error instanceof Error ? error.message : "Could not delete palette.",
+      );
+    } finally {
+      setDeletingPaletteId(null);
+    }
+  };
+
   // CREATE OR UPDATE PROJECT
+
   const handleCreatePattern = async () => {
     try {
       setIsCreatingProject(true);
@@ -102,6 +153,7 @@ function NewProjectModal({
       };
 
       // UPDATE EXISTING PROJECT
+
       if (project) {
         const updatedProject = await updateProject(
           project.project_id,
@@ -115,6 +167,7 @@ function NewProjectModal({
       }
 
       // CREATE NEW PROJECT
+
       const newProject = await createProject(projectData);
 
       navigate(`/canvas/${newProject.project_id}`, {
@@ -139,6 +192,7 @@ function NewProjectModal({
   };
 
   // ALL PALETTE OPTIONS
+
   const allPaletteOptions = [
     {
       id: "all",
@@ -155,7 +209,30 @@ function NewProjectModal({
     })),
   ];
 
+  // SELECTED PALETTE FOR EDITING
+
+  const editingPalette = customPalettes.find(
+    (palette) => palette.palette_id === editingPaletteId,
+  );
+
+  // SHOW EDIT PALETTE MODAL
+
+  if (editingPalette) {
+    return (
+      <EditPaletteModal
+        palette={editingPalette}
+        allColors={allColors}
+        onBack={() => setEditingPaletteId(null)}
+        onSave={async () => {
+          await loadPalettes();
+          setEditingPaletteId(null);
+        }}
+      />
+    );
+  }
+
   // SHOW CREATE PALETTE MODAL
+
   if (isCreatingPalette) {
     return (
       <CreatePaletteModal
@@ -171,8 +248,10 @@ function NewProjectModal({
         className="new-project-modal"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="new-project-title">
+        aria-labelledby="new-project-title"
+      >
         {/* HEADER */}
+
         <header className="new-project-header">
           <span className="new-project-label">
             {isEditing ? "EDIT PROJECT" : "NEW PROJECT"}
@@ -182,7 +261,8 @@ function NewProjectModal({
             type="button"
             className="new-project-close"
             onClick={onClose}
-            aria-label="Close modal">
+            aria-label="Close modal"
+          >
             ×
           </button>
 
@@ -194,8 +274,10 @@ function NewProjectModal({
         </header>
 
         {/* CONTENT */}
+
         <div className="new-project-content">
           {/* PROJECT NAME */}
+
           <section className="new-project-name-section">
             <label htmlFor="new-project-name">PROJECT NAME</label>
 
@@ -210,6 +292,7 @@ function NewProjectModal({
           </section>
 
           {/* 01 - PATTERN SIZE */}
+
           <section className="new-project-section">
             <div className="new-project-section-heading">
               <span className="new-project-section-number">01</span>
@@ -255,6 +338,7 @@ function NewProjectModal({
             </div>
 
             {/* SIZE CALCULATOR */}
+
             <div className="pattern-size-calculator">
               <span className="material-symbols-sharp">calculate</span>
 
@@ -273,6 +357,7 @@ function NewProjectModal({
           </section>
 
           {/* 02 - FABRIC */}
+
           <section className="new-project-section fabric-section">
             <div className="new-project-section-heading">
               <span className="new-project-section-number">02</span>
@@ -294,7 +379,8 @@ function NewProjectModal({
                     fabricCount === count ? "selected" : ""
                   }`}
                   onClick={() => setFabricCount(count)}
-                  aria-pressed={fabricCount === count}>
+                  aria-pressed={fabricCount === count}
+                >
                   <strong>{count}</strong>
                   <span>COUNT</span>
                 </button>
@@ -315,7 +401,8 @@ function NewProjectModal({
                   onClick={() => setFabricColor(color.name)}
                   aria-label={color.name}
                   aria-pressed={fabricColor === color.name}
-                  title={color.name}>
+                  title={color.name}
+                >
                   {fabricColor === color.name && (
                     <span className="fabric-color-check">✓</span>
                   )}
@@ -329,6 +416,7 @@ function NewProjectModal({
           </section>
 
           {/* 03 - COLOR PALETTE */}
+
           <section className="new-project-section palette-section">
             <div className="new-project-section-heading">
               <span className="new-project-section-number">03</span>
@@ -345,51 +433,130 @@ function NewProjectModal({
               <p>{paletteError}</p>
             ) : (
               <div className="new-project-palette-options">
-                {allPaletteOptions.map((palette) => (
-                  <button
-                    key={palette.id}
-                    type="button"
-                    className={`new-project-palette-option ${
-                      selectedPalette === palette.id ? "selected" : ""
-                    }`}
-                    onClick={() => setSelectedPalette(palette.id)}
-                    aria-pressed={selectedPalette === palette.id}>
-                    <span className="new-project-palette-radio">
-                      {selectedPalette === palette.id && (
-                        <span className="new-project-palette-radio-dot" />
+                {allPaletteOptions.map((palette) => {
+                  const isCustomPalette = palette.id !== "all";
+                  const paletteId = Number(palette.id);
+
+                  return (
+                    <div key={palette.id} className="new-project-palette-row">
+                      {/* PALETTE SELECTION */}
+
+                      <button
+                        type="button"
+                        className={`new-project-palette-option ${
+                          selectedPalette === palette.id ? "selected" : ""
+                        }`}
+                        onClick={() => {
+                          setSelectedPalette(palette.id);
+                          setConfirmDeleteId(null);
+                          setPaletteActionError("");
+                        }}
+                        aria-pressed={selectedPalette === palette.id}
+                      >
+                        <span className="new-project-palette-radio">
+                          {selectedPalette === palette.id && (
+                            <span className="new-project-palette-radio-dot" />
+                          )}
+                        </span>
+
+                        <span className="new-project-palette-info">
+                          <strong>{palette.name}</strong>
+                          <span>{palette.description}</span>
+                        </span>
+
+                        <span className="new-project-palette-preview">
+                          {palette.colors.map((color, index) => (
+                            <span
+                              key={index}
+                              className="new-project-palette-swatch"
+                              style={{ backgroundColor: color }}
+                            />
+                          ))}
+                        </span>
+                      </button>
+
+                      {/* PALETTE ACTIONS */}
+
+                      {isCustomPalette && (
+                        <div className="new-project-palette-actions">
+                          {confirmDeleteId === paletteId ? (
+                            <>
+                              <button
+                                type="button"
+                                className="palette-delete-confirm"
+                                onClick={() => handleDeletePalette(paletteId)}
+                                disabled={deletingPaletteId !== null}
+                              >
+                                {deletingPaletteId === paletteId
+                                  ? "DELETING..."
+                                  : "CONFIRM"}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="palette-delete-cancel"
+                                onClick={() => setConfirmDeleteId(null)}
+                                disabled={deletingPaletteId !== null}
+                              >
+                                CANCEL
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                className="palette-edit-button"
+                                onClick={() => {
+                                  setEditingPaletteId(paletteId);
+                                  setPaletteActionError("");
+                                }}
+                                disabled={deletingPaletteId !== null}
+                              >
+                                EDIT
+                              </button>
+
+                              <button
+                                type="button"
+                                className="palette-delete-button"
+                                onClick={() => {
+                                  setConfirmDeleteId(paletteId);
+                                  setPaletteActionError("");
+                                }}
+                                disabled={deletingPaletteId !== null}
+                              >
+                                DELETE
+                              </button>
+                            </>
+                          )}
+                        </div>
                       )}
-                    </span>
-
-                    <span className="new-project-palette-info">
-                      <strong>{palette.name}</strong>
-                      <span>{palette.description}</span>
-                    </span>
-
-                    <span className="new-project-palette-preview">
-                      {palette.colors.map((color, index) => (
-                        <span
-                          key={index}
-                          className="new-project-palette-swatch"
-                          style={{ backgroundColor: color }}
-                        />
-                      ))}
-                    </span>
-                  </button>
-                ))}
+                    </div>
+                  );
+                })}
               </div>
             )}
 
+            {paletteActionError && (
+              <p className="palette-action-error" role="alert">
+                {paletteActionError}
+              </p>
+            )}
+
             {/* CREATE NEW PALETTE */}
+
             <button
               type="button"
               className="new-project-palette-add"
-              onClick={() => setIsCreatingPalette(true)}>
+              onClick={() => setIsCreatingPalette(true)}
+              disabled={loadingPalettes || deletingPaletteId !== null}
+            >
               + Create a new palette
             </button>
           </section>
         </div>
 
         {/* FOOTER */}
+
         <footer className="new-project-footer">
           {createError && <p role="alert">{createError}</p>}
 
@@ -397,7 +564,8 @@ function NewProjectModal({
             type="button"
             className="new-project-cancel"
             onClick={onClose}
-            disabled={isCreatingProject}>
+            disabled={isCreatingProject}
+          >
             CANCEL
           </button>
 
@@ -405,7 +573,8 @@ function NewProjectModal({
             type="button"
             className="new-project-create"
             onClick={handleCreatePattern}
-            disabled={isCreatingProject}>
+            disabled={isCreatingProject || loadingPalettes}
+          >
             {isCreatingProject
               ? isEditing
                 ? "SAVING..."
