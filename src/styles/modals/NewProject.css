@@ -486,3 +486,53 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.new-project-palette-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.new-project-palette-row .new-project-palette-option {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.new-project-palette-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.new-project-palette-actions button {
+  min-width: 76px;
+  padding: 8px 10px;
+  border: 2px solid #202020;
+  background: #ffca45;
+  color: #202020;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.new-project-palette-actions .palette-delete-button,
+.new-project-palette-actions .palette-delete-confirm {
+  background: #f04f98;
+}
+
+.new-project-palette-actions .palette-delete-cancel {
+  background: #fffdf9;
+}
+
+.new-project-palette-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.palette-action-error {
+  color: #b42318;
+  font-size: 12px;
+}
