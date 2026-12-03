@@ -1,0 +1,165 @@
+:root {
+  /* ========================================
+     BRAND COLORS
+  ======================================== */
+
+  --color-pink: #f04f98;
+  --color-magenta: #e90065;
+  --color-turquoise: #48e1ca;
+  --color-lime: #c3e83f;
+  --color-yellow: #f7cd36;
+  --color-lavender: #d9b9f1;
+
+  /* ========================================
+     NEUTRAL COLORS
+  ======================================== */
+
+  --color-ink: #202020;
+  --color-white: #ffffff;
+  --color-background: #ffffff;
+  --color-workspace: #e9e7e2;
+  --color-surface: #ffffff;
+
+  --color-muted: #666666;
+  --color-placeholder: #777777;
+  --color-disabled: #e5e5e5;
+
+  /* ========================================
+     SEMANTIC COLORS
+  ======================================== */
+
+  --color-primary: var(--color-pink);
+  --color-secondary: var(--color-turquoise);
+  --color-accent: var(--color-lime);
+  --color-active: var(--color-magenta);
+
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-muted);
+
+  --color-success: var(--color-lime);
+  --color-warning: var(--color-yellow);
+  --color-error: #dc2626;
+
+  --color-focus: var(--color-ink);
+  --color-filter-focus: #7254c7;
+
+  /* ========================================
+     TYPOGRAPHY
+  ======================================== */
+
+  --font-family-base: Arial, Helvetica, sans-serif;
+  --font-family-mono: monospace;
+
+  --font-size-xs: 10px;
+  --font-size-sm: 12px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 32px;
+  --font-size-4xl: 40px;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-heavy: 800;
+  --font-weight-black: 900;
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+
+  /* ========================================
+     BORDERS
+  ======================================== */
+
+  --border-width-thin: 1px;
+  --border-width-default: 2px;
+  --border-width-thick: 3px;
+
+  --border-thin: var(--border-width-thin) solid var(--color-ink);
+
+  --border-default: var(--border-width-default) solid var(--color-ink);
+
+  --border-thick: var(--border-width-thick) solid var(--color-ink);
+
+  --border-radius: 0;
+
+  /* ========================================
+     BRUTALIST SHADOWS
+  ======================================== */
+
+  --shadow-xs: 2px 2px 0 var(--color-ink);
+  --shadow-sm: 3px 3px 0 var(--color-ink);
+  --shadow-md: 4px 4px 0 var(--color-ink);
+  --shadow-lg: 6px 6px 0 var(--color-ink);
+  --shadow-xl: 8px 8px 0 var(--color-ink);
+
+  --shadow-pressed: 1px 1px 0 var(--color-ink);
+
+  /* ========================================
+     SPACING
+  ======================================== */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ========================================
+     COMPONENT SIZES
+  ======================================== */
+
+  --header-height: 90px;
+
+  --button-height-sm: 34px;
+  --button-height-md: 44px;
+  --button-height-lg: 48px;
+
+  --icon-size-sm: 18px;
+  --icon-size-md: 24px;
+  --icon-size-lg: 32px;
+  --icon-size-xl: 44px;
+
+  /* ========================================
+     FOCUS
+  ======================================== */
+
+  --focus-outline: 2px solid var(--color-focus);
+  --focus-offset: 4px;
+
+  /* ========================================
+     TRANSITIONS
+  ======================================== */
+
+  --transition-fast: 120ms ease;
+  --transition-default: 180ms ease;
+  --transition-slow: 300ms ease;
+
+  --transition-button:
+    background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast), box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+
+  /* ========================================
+     LAYOUT
+  ======================================== */
+
+  --page-max-width: 1170px;
+  --page-padding: var(--space-7);
+  --grid-gap: var(--space-6);
+
+  /* ========================================
+     DISABLED STATES
+  ======================================== */
+
+  --disabled-opacity: 0.5;
+}

@@ -1,5 +1,14 @@
 import { supabase } from "../lib/supabase";
 
+import type { Project } from "../types/project";
+import type { Pattern } from "../types/pattern";
+import type { CanvasSettings } from "../types/canvasSettings";
+import type { StoredReferenceImage } from "../types/referenceImage";
+
+// ========================================
+// PROJECT INPUT
+// ========================================
+
 export interface ProjectInput {
   name: string;
   width: number;
@@ -7,18 +16,30 @@ export interface ProjectInput {
   fabric_count: number;
   fabric_color: string;
   palette_id: number | null;
+
+  pattern_data?: Pattern | null;
+  canvas_settings?: CanvasSettings | null;
 }
 
-export type UpdateProjectInput = Partial<ProjectInput>;
+export type UpdateProjectInput = Partial<
+  ProjectInput & {
+    reference_image: StoredReferenceImage | null;
+  }
+>;
 
-// Hent den indloggede bruger
+// ========================================
+// AUTHENTICATION
+// ========================================
+
 async function checkAuthenticatedUser() {
   const {
     data: { user },
     error,
   } = await supabase.auth.getUser();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
 
   if (!user) {
     throw new Error("Du skal være logget ind.");
@@ -27,8 +48,21 @@ async function checkAuthenticatedUser() {
   return user;
 }
 
-// CREATE - Opret projekt
-export async function createProject(project: ProjectInput) {
+// ========================================
+// VALIDATE PROJECT ID
+// ========================================
+
+function validateProjectId(projectId: number) {
+  if (!Number.isSafeInteger(projectId) || projectId <= 0) {
+    throw new Error("Ugyldigt projekt-ID.");
+  }
+}
+
+// ========================================
+// CREATE PROJECT
+// ========================================
+
+export async function createProject(project: ProjectInput): Promise<Project> {
   const user = await checkAuthenticatedUser();
 
   const { data, error } = await supabase
@@ -48,29 +82,66 @@ export async function createProject(project: ProjectInput) {
   return data;
 }
 
-// READ - Hent brugerens projekter
-export async function getUserProjects() {
-  await checkAuthenticatedUser();
+// ========================================
+// GET USER PROJECTS
+// ========================================
+
+export async function getUserProjects(): Promise<Project[]> {
+  const user = await checkAuthenticatedUser();
 
   const { data, error } = await supabase
     .from("projects")
     .select("*")
-    .order("created_at", { ascending: false });
+    .eq("user_id", user.id)
+    .order("updated_at", { ascending: false, nullsFirst: false });
 
   if (error) {
     console.error("Fejl ved hentning af projekter:", error.message);
     throw error;
   }
 
+  return data ?? [];
+}
+
+// ========================================
+// GET PROJECT BY ID
+// ========================================
+
+export async function getProjectById(projectId: number): Promise<Project> {
+  validateProjectId(projectId);
+
+  const user = await checkAuthenticatedUser();
+
+  const { data, error } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("project_id", projectId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Fejl ved hentning af projekt:", error.message);
+    throw error;
+  }
+
+  if (!data) {
+    throw new Error("Projektet blev ikke fundet, eller du har ikke adgang.");
+  }
+
   return data;
 }
 
-// UPDATE - Rediger projekt
+// ========================================
+// UPDATE PROJECT
+// ========================================
+
 export async function updateProject(
   projectId: number,
-  updates: UpdateProjectInput
-) {
-  await checkAuthenticatedUser();
+  updates: UpdateProjectInput,
+): Promise<Project> {
+  validateProjectId(projectId);
+
+  const user = await checkAuthenticatedUser();
 
   if (Object.keys(updates).length === 0) {
     throw new Error("Ingen ændringer at gemme.");
@@ -80,6 +151,7 @@ export async function updateProject(
     .from("projects")
     .update(updates)
     .eq("project_id", projectId)
+    .eq("user_id", user.id)
     .select()
     .maybeSingle();
 
@@ -95,14 +167,20 @@ export async function updateProject(
   return data;
 }
 
-// DELETE - Slet projekt
-export async function deleteProject(projectId: number) {
-  await checkAuthenticatedUser();
+// ========================================
+// DELETE PROJECT
+// ========================================
+
+export async function deleteProject(projectId: number): Promise<Project> {
+  validateProjectId(projectId);
+
+  const user = await checkAuthenticatedUser();
 
   const { data, error } = await supabase
     .from("projects")
     .delete()
     .eq("project_id", projectId)
+    .eq("user_id", user.id)
     .select()
     .maybeSingle();
 

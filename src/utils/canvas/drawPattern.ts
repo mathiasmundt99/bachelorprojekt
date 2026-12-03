@@ -1,12 +1,20 @@
 import type { Pattern } from "../../types/pattern";
 import type { CanvasSettings } from "../../types/canvasSettings";
+import type { ReferenceImage } from "../../types/referenceImage";
 
 import { drawGrid } from "./drawGrid";
 import { drawStitchLabels } from "./drawStitchLabels";
-import type { ReferenceImage } from "../../types/referenceImage";
 import { drawReferenceImage } from "./drawReferenceImage";
 
+// ========================================
+// CONSTANTS
+// ========================================
+
 export const CELL_SIZE = 24;
+
+// ========================================
+// TYPES
+// ========================================
 
 export type Viewport = {
   zoom: number;
@@ -29,36 +37,69 @@ type DrawPatternOptions = {
   canvas: HTMLCanvasElement;
   pattern: Pattern;
   viewport: Viewport;
+
   width: number;
   height: number;
+
   settings: CanvasSettings;
+
   dmcCodeByHex: ReadonlyMap<string, string>;
   stitchSymbols: ReadonlyMap<string, string>;
+
   backstitchPreview?: BackstitchPreview | null;
+
   referenceImage?: ReferenceImage | null;
   imageElement?: HTMLImageElement | null;
+
+  highlightedHex?: string | null;
+
+  forceLabels?: boolean;
+  showCoordinates?: boolean;
+
+  pixelRatio?: number;
+
+  backgroundColor?: string;
 };
+
+// ========================================
+// DRAW PATTERN
+// ========================================
 
 export function drawPattern({
   canvas,
   pattern,
   viewport,
+
   width,
   height,
+
   settings,
+
   dmcCodeByHex,
   stitchSymbols,
+
   backstitchPreview,
+
   referenceImage = null,
   imageElement = null,
+
+  highlightedHex = null,
+
+  forceLabels = false,
+  showCoordinates = true,
+
+  pixelRatio = window.devicePixelRatio || 1,
+
+  backgroundColor = "#ffffff",
 }: DrawPatternOptions) {
   const ctx = canvas.getContext("2d");
 
   if (!ctx || width <= 0 || height <= 0) return;
 
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = pixelRatio;
 
   const pixelWidth = Math.round(width * dpr);
+
   const pixelHeight = Math.round(height * dpr);
 
   if (canvas.width !== pixelWidth) {
@@ -87,13 +128,30 @@ export function drawPattern({
   );
 
   const patternWidth = pattern.width * CELL_SIZE;
+
   const patternHeight = pattern.height * CELL_SIZE;
+
+  // ========================================
+  // DISPLAY COLOR
+  // ========================================
+
+  function getDisplayColor(color: string): string {
+    if (
+      highlightedHex !== null &&
+      color.toLowerCase() !== highlightedHex.toLowerCase()
+    ) {
+      return "#e5e5e5";
+    }
+
+    return color;
+  }
 
   // ========================================
   // PATTERN BACKGROUND
   // ========================================
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = backgroundColor;
+
   ctx.fillRect(0, 0, patternWidth, patternHeight);
 
   // ========================================
@@ -118,7 +176,7 @@ export function drawPattern({
 
       if (!color) continue;
 
-      ctx.fillStyle = color;
+      ctx.fillStyle = getDisplayColor(color);
 
       ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
     }
@@ -130,38 +188,53 @@ export function drawPattern({
 
   for (const stitch of pattern.halfStitches ?? []) {
     const x = stitch.x * CELL_SIZE;
+
     const y = stitch.y * CELL_SIZE;
 
-    ctx.fillStyle = stitch.color;
+    ctx.fillStyle = getDisplayColor(stitch.color);
+
     ctx.beginPath();
 
     switch (stitch.direction) {
       case "top-left":
         ctx.moveTo(x, y);
+
         ctx.lineTo(x + CELL_SIZE, y);
+
         ctx.lineTo(x, y + CELL_SIZE);
+
         break;
 
       case "top-right":
         ctx.moveTo(x, y);
+
         ctx.lineTo(x + CELL_SIZE, y);
+
         ctx.lineTo(x + CELL_SIZE, y + CELL_SIZE);
+
         break;
 
       case "bottom-left":
         ctx.moveTo(x, y);
+
         ctx.lineTo(x, y + CELL_SIZE);
+
         ctx.lineTo(x + CELL_SIZE, y + CELL_SIZE);
+
         break;
 
       case "bottom-right":
         ctx.moveTo(x + CELL_SIZE, y);
+
         ctx.lineTo(x + CELL_SIZE, y + CELL_SIZE);
+
         ctx.lineTo(x, y + CELL_SIZE);
+
         break;
     }
 
     ctx.closePath();
+
     ctx.fill();
   }
 
@@ -189,6 +262,8 @@ export function drawPattern({
     zoom: viewport.zoom,
     dmcCodeByHex,
     stitchSymbols,
+    forceLabels,
+    highlightedHex,
   });
 
   // ========================================
@@ -198,11 +273,13 @@ export function drawPattern({
   ctx.save();
 
   ctx.lineCap = "round";
+
   ctx.lineJoin = "round";
+
   ctx.lineWidth = CELL_SIZE * 0.12;
 
   for (const stitch of pattern.backstitches ?? []) {
-    ctx.strokeStyle = stitch.color;
+    ctx.strokeStyle = getDisplayColor(stitch.color);
 
     ctx.beginPath();
 
@@ -220,7 +297,7 @@ export function drawPattern({
   // ========================================
 
   for (const knot of pattern.frenchKnots ?? []) {
-    ctx.fillStyle = knot.color;
+    ctx.fillStyle = getDisplayColor(knot.color);
 
     ctx.beginPath();
 
@@ -245,9 +322,13 @@ export function drawPattern({
     const { start, end, color } = backstitchPreview;
 
     ctx.strokeStyle = color;
+
     ctx.fillStyle = color;
+
     ctx.lineWidth = CELL_SIZE * 0.12;
+
     ctx.lineCap = "round";
+
     ctx.globalAlpha = 0.65;
 
     if (end) {
@@ -263,6 +344,7 @@ export function drawPattern({
     }
 
     ctx.setLineDash([]);
+
     ctx.globalAlpha = 1;
 
     const points = end ? [start, end] : [start];
@@ -281,6 +363,7 @@ export function drawPattern({
       ctx.fill();
 
       ctx.strokeStyle = "#ffffff";
+
       ctx.lineWidth = 1 / viewport.zoom;
 
       ctx.stroke();
@@ -293,9 +376,12 @@ export function drawPattern({
   // COLUMN AND ROW NUMBERS
   // ========================================
 
+  if (!showCoordinates) return;
+
   ctx.save();
 
   ctx.fillStyle = "#202020";
+
   ctx.font = `${12 / viewport.zoom}px Arial`;
 
   const labelInterval = Math.max(
@@ -304,6 +390,7 @@ export function drawPattern({
   );
 
   ctx.textAlign = "center";
+
   ctx.textBaseline = "bottom";
 
   for (let x = 0; x < pattern.width; x++) {
@@ -317,6 +404,7 @@ export function drawPattern({
   }
 
   ctx.textAlign = "right";
+
   ctx.textBaseline = "middle";
 
   for (let y = 0; y < pattern.height; y++) {

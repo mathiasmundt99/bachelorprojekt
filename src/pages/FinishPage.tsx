@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-
 import type { PointerEvent as ReactPointerEvent } from "react";
-
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { useCanvasViewport } from "../hooks/useCanvasViewport";
+import { useDmcColors } from "../hooks/useDmcColors";
+
+import { getTextColor } from "../utils/colors/colorUtils";
+
 import type { Pattern } from "../types/pattern";
 import type { FinishProjectState } from "../types/finishProject";
+
 import {
   getFinishColors,
   renderFinishPattern,
+  type FinishDisplayMode,
 } from "../utils/canvas/renderFinishPattern";
-
-import type { FinishDisplayMode } from "../utils/canvas/renderFinishPattern";
 
 import "../styles/FinishPage.css";
 
@@ -39,20 +41,24 @@ function escapeHTML(value: string) {
 }
 
 // ========================================
+// FINISH PAGE PROPS
+// ========================================
+
+type FinishPageProps = {
+  project: FinishProjectState;
+};
+
+// ========================================
 // COMPONENT
 // ========================================
 
-function FinishPage() {
+function FinishPage({ project }: FinishPageProps) {
   const navigate = useNavigate();
-  const location = useLocation();
-  const params = useParams();
 
-  const project = location.state as FinishProjectState | null;
+  const projectId = project.projectId;
 
-  const projectId = Number(params.id ?? project?.projectId);
-
-  const pattern = project?.pattern;
-  const projectName = project?.projectName || "Untitled Project";
+  const pattern = project.pattern;
+  const projectName = project.projectName || "Untitled Project";
 
   // ========================================
   // REFS
@@ -85,20 +91,17 @@ function FinishPage() {
     zoomOut,
     resetZoom,
     fitToScreen,
-  } = useCanvasViewport(
-    canvasRef,
-    containerRef,
-    pattern?.width ?? 30,
-    pattern?.height ?? 30,
-  );
+  } = useCanvasViewport(canvasRef, containerRef, pattern.width, pattern.height);
 
   // ========================================
   // COLOR STATISTICS
   // ========================================
 
+  const { allColors, loading: dmcLoading, error: dmcError } = useDmcColors();
+
   const colors = useMemo(
-    () => (pattern ? getFinishColors(pattern) : []),
-    [pattern],
+    () => getFinishColors(pattern, allColors),
+    [pattern, allColors],
   );
 
   const totalStitches = useMemo(
@@ -106,21 +109,7 @@ function FinishPage() {
     [colors],
   );
 
-  function getTextColor(hex: string): string {
-    const normalized = hex.replace("#", "");
-
-    if (!/^[0-9a-fA-F]{6}$/.test(normalized)) {
-      return "#202020";
-    }
-
-    const r = parseInt(normalized.slice(0, 2), 16);
-    const g = parseInt(normalized.slice(2, 4), 16);
-    const b = parseInt(normalized.slice(4, 6), 16);
-
-    const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-
-    return brightness < 150 ? "#ffffff" : "#202020";
-  }
+  const exportDisabled = dmcLoading || Boolean(dmcError);
 
   // ========================================
   // DRAW PATTERN WITH SHARED VIEWPORT
@@ -129,52 +118,24 @@ function FinishPage() {
   useEffect(() => {
     const canvas = canvasRef.current;
 
-    if (
-      !canvas ||
-      !pattern ||
-      canvasSize.width <= 0 ||
-      canvasSize.height <= 0
-    ) {
+    if (!canvas || canvasSize.width <= 0 || canvasSize.height <= 0) {
       return;
     }
 
-    const dpr = window.devicePixelRatio || 1;
-
-    canvas.width = Math.round(canvasSize.width * dpr);
-    canvas.height = Math.round(canvasSize.height * dpr);
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Render the complete pattern to an offscreen canvas.
-    // This keeps renderFinishPattern.ts unchanged.
-    const patternCanvas = document.createElement("canvas");
-
     renderFinishPattern({
-      canvas: patternCanvas,
+      canvas,
       pattern,
-      colors,
+      allColors,
+
       mode: displayMode,
       highlightedHex,
+
+      viewport,
+
+      width: canvasSize.width,
+      height: canvasSize.height,
     });
-
-    // Apply the same viewport coordinates as CanvasPage.
-    ctx.setTransform(
-      dpr * viewport.zoom,
-      0,
-      0,
-      dpr * viewport.zoom,
-      dpr * viewport.offsetX,
-      dpr * viewport.offsetY,
-    );
-
-    ctx.imageSmoothingEnabled = false;
-
-    ctx.drawImage(patternCanvas, 0, 0);
-  }, [pattern, colors, displayMode, highlightedHex, viewport, canvasSize]);
+  }, [pattern, allColors, displayMode, highlightedHex, viewport, canvasSize]);
 
   // ========================================
   // AUTOMATIC FIT ON FIRST OPEN
@@ -183,7 +144,7 @@ function FinishPage() {
   const fittedPatternRef = useRef<Pattern | null>(null);
 
   useEffect(() => {
-    if (!pattern || canvasSize.width <= 0 || canvasSize.height <= 0) {
+    if (canvasSize.width <= 0 || canvasSize.height <= 0) {
       return;
     }
 
@@ -192,6 +153,7 @@ function FinishPage() {
     }
 
     fittedPatternRef.current = pattern;
+
     fitToScreen();
   }, [pattern, canvasSize.width, canvasSize.height, fitToScreen]);
 
@@ -202,6 +164,7 @@ function FinishPage() {
   function handlePointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
     // FinishPage is read-only, so both left
     // and middle mouse buttons can pan.
+
     if (event.button !== 0 && event.button !== 1) {
       return;
     }
@@ -232,13 +195,7 @@ function FinishPage() {
   // ========================================
 
   function backToEditor() {
-    if (!Number.isInteger(projectId) || projectId <= 0) {
-      navigate("/");
-      return;
-    }
-
     navigate(`/canvas/${projectId}`, {
-      state: project,
       replace: true,
     });
   }
@@ -248,19 +205,21 @@ function FinishPage() {
   // ========================================
 
   function createExportCanvas() {
-    if (!pattern) return null;
+    if (exportDisabled) {
+      return null;
+    }
 
     const exportCanvas = document.createElement("canvas");
 
     renderFinishPattern({
       canvas: exportCanvas,
       pattern,
-      colors,
-      mode: displayMode,
+      allColors,
 
-      // Export the full pattern, regardless
-      // of current zoom, pan or highlight.
+      mode: displayMode,
       highlightedHex: null,
+
+      forExport: true,
     });
 
     return exportCanvas;
@@ -272,6 +231,7 @@ function FinishPage() {
 
   function exportPNG() {
     const exportCanvas = createExportCanvas();
+
     if (!exportCanvas) return;
 
     const link = document.createElement("a");
@@ -289,7 +249,7 @@ function FinishPage() {
   function exportPDF() {
     const exportCanvas = createExportCanvas();
 
-    if (!exportCanvas || !pattern) return;
+    if (!exportCanvas) return;
 
     const image = exportCanvas.toDataURL("image/png");
 
@@ -455,29 +415,10 @@ function FinishPage() {
     if (printImage?.complete) {
       startPrint();
     } else if (printImage) {
-      printImage.addEventListener("load", startPrint, { once: true });
+      printImage.addEventListener("load", startPrint, {
+        once: true,
+      });
     }
-  }
-
-  // ========================================
-  // NO PATTERN
-  // ========================================
-
-  if (!pattern) {
-    return (
-      <div className="finish-page finish-missing">
-        <h1>No pattern to preview</h1>
-
-        <p>Open a project in the editor and click Done / Next.</p>
-
-        <button
-          type="button"
-          className="finish-primary-button"
-          onClick={() => navigate("/")}>
-          Back to home
-        </button>
-      </div>
-    );
   }
 
   // ========================================
@@ -487,6 +428,7 @@ function FinishPage() {
   return (
     <div className="finish-page">
       {/* HEADER */}
+
       <header className="finish-header">
         <div>
           <span className="finish-eyebrow">PATTERN OVERVIEW</span>
@@ -498,12 +440,16 @@ function FinishPage() {
           type="button"
           className="finish-back-button"
           onClick={backToEditor}>
-          ← Back to editor
+          <span className="material-symbols-sharp" aria-hidden="true">
+            arrow_back
+          </span>
+          Back to editor
         </button>
       </header>
 
       <main className="finish-content">
         {/* STATISTICS */}
+
         <section className="finish-stats">
           <div className="finish-stat finish-stat-purple">
             <span>TOTAL STITCHES</span>
@@ -513,6 +459,7 @@ function FinishPage() {
 
           <div className="finish-stat finish-stat-yellow">
             <span>DMC COLORS</span>
+
             <strong>{colors.length}</strong>
           </div>
 
@@ -526,13 +473,17 @@ function FinishPage() {
         </section>
 
         {/* MAIN LAYOUT */}
+
         <div className="finish-layout">
           {/* LEFT: PATTERN PREVIEW */}
+
           <section className="finish-preview-panel">
-            {/* COMPACT PATTERN HEADER */}
+            {/* PATTERN HEADER */}
+
             <div className="finish-panel-heading">
               <div>
                 <span className="finish-section-label">YOUR DESIGN</span>
+
                 <h2>Pattern preview</h2>
               </div>
 
@@ -541,45 +492,71 @@ function FinishPage() {
               </span>
             </div>
 
-            {/* COMBINED DISPLAY + ZOOM TOOLBAR */}
+            {/* DISPLAY + ZOOM TOOLBAR */}
+
             <div className="finish-compact-toolbar">
+              {/* DISPLAY MODE */}
+
               <div className="finish-toolbar-group">
                 <span className="finish-toolbar-label">DISPLAY</span>
 
-                <div className="finish-display-buttons">
+                <div
+                  className="finish-display-buttons"
+                  role="group"
+                  aria-label="Pattern display mode">
                   <button
                     type="button"
                     className={displayMode === "numbers" ? "active" : ""}
-                    onClick={() => setDisplayMode("numbers")}>
+                    onClick={() => setDisplayMode("numbers")}
+                    aria-pressed={displayMode === "numbers"}>
+                    <span className="material-symbols-sharp" aria-hidden="true">
+                      tag
+                    </span>
                     Numbers
                   </button>
 
                   <button
                     type="button"
                     className={displayMode === "symbols" ? "active" : ""}
-                    onClick={() => setDisplayMode("symbols")}>
+                    onClick={() => setDisplayMode("symbols")}
+                    aria-pressed={displayMode === "symbols"}>
+                    <span className="material-symbols-sharp" aria-hidden="true">
+                      category
+                    </span>
                     Symbols
                   </button>
 
                   <button
                     type="button"
                     className={displayMode === "colors" ? "active" : ""}
-                    onClick={() => setDisplayMode("colors")}>
+                    onClick={() => setDisplayMode("colors")}
+                    aria-pressed={displayMode === "colors"}>
+                    <span className="material-symbols-sharp" aria-hidden="true">
+                      palette
+                    </span>
                     Colors
                   </button>
                 </div>
               </div>
 
+              {/* ZOOM */}
+
               <div className="finish-toolbar-group">
                 <span className="finish-toolbar-label">ZOOM</span>
 
-                <div className="finish-zoom-controls">
+                <div
+                  className="finish-zoom-controls"
+                  role="group"
+                  aria-label="Zoom controls">
                   <button
                     type="button"
                     onClick={zoomOut}
                     disabled={viewport.zoom <= 0.25}
-                    aria-label="Zoom out">
-                    −
+                    aria-label="Zoom out"
+                    title="Zoom out">
+                    <span className="material-symbols-sharp" aria-hidden="true">
+                      zoom_out
+                    </span>
                   </button>
 
                   <span className="finish-zoom-value">
@@ -590,36 +567,56 @@ function FinishPage() {
                     type="button"
                     onClick={zoomIn}
                     disabled={viewport.zoom >= 8}
-                    aria-label="Zoom in">
-                    +
+                    aria-label="Zoom in"
+                    title="Zoom in">
+                    <span className="material-symbols-sharp" aria-hidden="true">
+                      zoom_in
+                    </span>
                   </button>
 
-                  <button type="button" onClick={resetZoom}>
-                    100%
+                  <button
+                    type="button"
+                    onClick={resetZoom}
+                    aria-label="Reset zoom to 100%"
+                    title="Reset zoom to 100%">
+                    <span className="material-symbols-sharp" aria-hidden="true">
+                      restart_alt
+                    </span>
                   </button>
 
-                  <button type="button" onClick={fitToScreen}>
-                    Fit
+                  <button
+                    type="button"
+                    onClick={fitToScreen}
+                    aria-label="Fit pattern to screen"
+                    title="Fit to screen">
+                    <span className="material-symbols-sharp" aria-hidden="true">
+                      fit_screen
+                    </span>
                   </button>
                 </div>
               </div>
             </div>
 
             {/* HIGHLIGHT NOTICE */}
+
             {highlightedHex && (
               <div className="finish-highlight-notice">
-                <span>
+                <span role="status">
                   Highlighting DMC{" "}
                   {colors.find((color) => color.hex === highlightedHex)?.code}
                 </span>
 
                 <button type="button" onClick={() => setHighlightedHex(null)}>
-                  Clear highlight ×
+                  Clear highlight
+                  <span className="material-symbols-sharp" aria-hidden="true">
+                    close
+                  </span>
                 </button>
               </div>
             )}
 
             {/* SHARED CANVAS VIEWPORT */}
+
             <div
               ref={containerRef}
               className={`finish-canvas-container ${
@@ -638,6 +635,8 @@ function FinishPage() {
               />
             </div>
 
+            {/* PREVIEW FOOTER */}
+
             <div className="finish-preview-footer">
               <span>
                 {pattern.width} × {pattern.height} stitches
@@ -648,6 +647,7 @@ function FinishPage() {
           </section>
 
           {/* RIGHT: COLOR KEY */}
+
           <aside className="finish-key-panel">
             <div className="finish-key-header">
               <span className="finish-section-label">THREAD GUIDE</span>
@@ -658,7 +658,13 @@ function FinishPage() {
             </div>
 
             <div className="finish-key-list">
-              {colors.length === 0 ? (
+              {dmcLoading ? (
+                <p className="finish-no-colors">Loading DMC colors...</p>
+              ) : dmcError ? (
+                <p className="finish-no-colors" role="alert">
+                  {dmcError}
+                </p>
+              ) : colors.length === 0 ? (
                 <p className="finish-no-colors">
                   No stitches in this pattern yet.
                 </p>
@@ -695,11 +701,13 @@ function FinishPage() {
 
                       <span className="finish-key-info">
                         <strong>DMC {color.code}</strong>
-                        <span>{color.name}</span>
+
+                        <span title={color.name}>{color.name}</span>
                       </span>
 
                       <span className="finish-key-count">
                         <strong>{color.count}</strong>
+
                         <span>stitches</span>
                       </span>
                     </button>
@@ -717,6 +725,7 @@ function FinishPage() {
         </div>
 
         {/* EXPORT */}
+
         <section className="finish-export-panel">
           <div>
             <span className="finish-section-label">READY TO STITCH?</span>
@@ -732,14 +741,22 @@ function FinishPage() {
             <button
               type="button"
               className="finish-png-button"
-              onClick={exportPNG}>
+              onClick={exportPNG}
+              disabled={exportDisabled}>
+              <span className="material-symbols-sharp" aria-hidden="true">
+                image
+              </span>
               Download PNG
             </button>
 
             <button
               type="button"
               className="finish-primary-button"
-              onClick={exportPDF}>
+              onClick={exportPDF}
+              disabled={exportDisabled}>
+              <span className="material-symbols-sharp" aria-hidden="true">
+                picture_as_pdf
+              </span>
               Export PDF
             </button>
           </div>

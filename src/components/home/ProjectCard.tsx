@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import ProjectPreview from "./ProjectPreview";
+
 import type { Project } from "../../types/project";
+
+// ========================================
+// PROPS
+// ========================================
 
 interface Props {
   project: Project;
@@ -10,62 +16,55 @@ interface Props {
   onDelete: (project: Project) => void;
 }
 
-const fabricColors: Record<string, string> = {
-  "Antique White": "#F5F0E6",
-  White: "#FFFFFF",
-  Cream: "#F5E6C8",
-  Natural: "#D9C7A5",
-  "Light Blue": "#D7E9F0",
-  Black: "#292929",
-};
+// ========================================
+// PROJECT CARD
+// ========================================
 
 function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
   const navigate = useNavigate();
 
   const [isFlipped, setIsFlipped] = useState(false);
 
-  const previewColor = fabricColors[project.fabric_color ?? ""] ?? "#F8D967";
+  const width = project.pattern_data?.width ?? project.width;
 
+  const height = project.pattern_data?.height ?? project.height;
+
+  // ========================================
   // OPEN PROJECT
+  // ========================================
+
   function handleOpenProject() {
-    navigate(`/canvas/${project.project_id}`, {
-      state: {
-        projectName: project.name,
-        width: project.width,
-        height: project.height,
-        fabricCount: project.fabric_count ?? 14,
-        fabricColor: project.fabric_color ?? "Antique White",
-        selectedPalette:
-          project.palette_id === null ? "all" : String(project.palette_id),
-      },
-    });
+    navigate(`/canvas/${project.project_id}`);
   }
+
+  // ========================================
+  // RENDER
+  // ========================================
 
   return (
     <div className={`project-card-wrapper ${isFlipped ? "flipped" : ""}`}>
       <div className="project-card-inner">
         {/* FRONT */}
-        <article className="project-card project-card-front">
+
+        <article className="project-card project-card-front" inert={isFlipped}>
           <button
             type="button"
             className="project-preview"
-            style={{ backgroundColor: previewColor }}
             onClick={handleOpenProject}
             disabled={isFlipped}
             aria-label={`Open ${project.name}`}
             title={`Open ${project.name}`}>
-            <div className="canvas-preview">
-              <div className="stitch-symbol">✳</div>
-            </div>
+            <ProjectPreview project={project} />
           </button>
 
+          {/* PROJECT INFO */}
+
           <div className="project-info">
-            <div>
-              <h3>{project.name}</h3>
+            <div className="project-info-content">
+              <h3 title={project.name}>{project.name}</h3>
 
               <p>
-                {project.width} × {project.height} stitches ·{" "}
-                {project.fabric_count ?? "—"} count
+                {width} × {height} stitches · {project.fabric_count ?? 14} count
               </p>
 
               <p>
@@ -75,29 +74,41 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
               </p>
             </div>
 
+            {/* PROJECT OPTIONS */}
+
             <button
               type="button"
               className="more-button"
-              aria-label="Project options"
+              aria-label={`Options for ${project.name}`}
+              aria-expanded={isFlipped}
+              title="Project options"
               onClick={() => setIsFlipped(true)}>
-              <span className="material-symbols-sharp">more_horiz</span>
+              <span className="material-symbols-sharp" aria-hidden="true">
+                more_horiz
+              </span>
             </button>
           </div>
         </article>
 
         {/* BACK */}
-        <article className="project-card project-card-back">
+
+        <article className="project-card project-card-back" inert={!isFlipped}>
           <div className="card-back-header">
-            <h3>{project.name}</h3>
+            <h3 title={project.name}>{project.name}</h3>
 
             <button
               type="button"
               className="more-button"
               aria-label="Close options"
+              title="Close options"
               onClick={() => setIsFlipped(false)}>
-              <span className="material-symbols-sharp">close</span>
+              <span className="material-symbols-sharp" aria-hidden="true">
+                close
+              </span>
             </button>
           </div>
+
+          {/* PROJECT ACTIONS */}
 
           <div className="card-back-options">
             <button
@@ -106,7 +117,9 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
                 setIsFlipped(false);
                 onEdit(project);
               }}>
-              <span className="material-symbols-sharp">edit</span>
+              <span className="material-symbols-sharp" aria-hidden="true">
+                edit
+              </span>
               Edit project
             </button>
 
@@ -116,7 +129,9 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
                 setIsFlipped(false);
                 onDuplicate(project);
               }}>
-              <span className="material-symbols-sharp">content_copy</span>
+              <span className="material-symbols-sharp" aria-hidden="true">
+                content_copy
+              </span>
               Duplicate project
             </button>
 
@@ -127,7 +142,9 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
                 setIsFlipped(false);
                 onDelete(project);
               }}>
-              <span className="material-symbols-sharp">delete</span>
+              <span className="material-symbols-sharp" aria-hidden="true">
+                delete
+              </span>
               Delete project
             </button>
           </div>

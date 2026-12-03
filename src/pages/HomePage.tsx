@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import Navbar from "../components/layout/Navbar";
 import PageHeader from "../components/home/PageHeader";
@@ -13,6 +13,7 @@ import { useProjectFilters } from "../hooks/useProjectFilters";
 
 import {
   getUserProjects,
+  getProjectById,
   createProject,
   deleteProject,
 } from "../services/projectService";
@@ -35,6 +36,8 @@ function HomePage() {
   const [loadingProjects, setLoadingProjects] = useState(true);
 
   const [projectError, setProjectError] = useState("");
+
+  const duplicatingProjectsRef = useRef<Set<number>>(new Set());
 
   // ========================================
   // PROJECT FILTERS
@@ -67,7 +70,7 @@ function HomePage() {
 
       const data = await getUserProjects();
 
-      setProjects(data as Project[]);
+      setProjects(data);
     } catch (error) {
       console.error("Error loading projects:", error);
 
@@ -78,7 +81,7 @@ function HomePage() {
   }, []);
 
   useEffect(() => {
-    loadProjects();
+    void loadProjects();
   }, [loadProjects]);
 
   // ========================================
@@ -137,23 +140,46 @@ function HomePage() {
   // ========================================
 
   const handleDuplicate = async (project: Project) => {
+    const projectId = project.project_id;
+
+    if (duplicatingProjectsRef.current.has(projectId)) {
+      return;
+    }
+
+    duplicatingProjectsRef.current.add(projectId);
+
     try {
       setProjectError("");
 
-      await createProject({
-        name: `${project.name} (Copy)`,
-        width: project.width,
-        height: project.height,
-        fabric_count: project.fabric_count ?? 14,
-        fabric_color: project.fabric_color ?? "Antique White",
-        palette_id: project.palette_id,
+      // Fetch the latest saved project
+      const sourceProject = await getProjectById(projectId);
+
+      // Create an independent copy
+      const duplicatedProject = await createProject({
+        name: `${sourceProject.name} (Copy)`,
+
+        width: sourceProject.pattern_data?.width ?? sourceProject.width,
+
+        height: sourceProject.pattern_data?.height ?? sourceProject.height,
+
+        fabric_count: sourceProject.fabric_count ?? 14,
+
+        fabric_color: sourceProject.fabric_color ?? "Antique White",
+
+        palette_id: sourceProject.palette_id,
+
+        pattern_data: sourceProject.pattern_data,
+
+        canvas_settings: sourceProject.canvas_settings,
       });
 
-      await loadProjects();
+      handleProjectUpdated(duplicatedProject);
     } catch (error) {
       console.error("Error duplicating project:", error);
 
       setProjectError("Could not duplicate project.");
+    } finally {
+      duplicatingProjectsRef.current.delete(projectId);
     }
   };
 
