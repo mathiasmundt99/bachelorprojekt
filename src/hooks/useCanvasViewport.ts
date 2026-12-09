@@ -81,9 +81,7 @@ export function useCanvasViewport(
     offsetY: 0,
   });
 
-  // ========================================
   // OBSERVE CONTAINER SIZE
-  // ========================================
 
   useEffect(() => {
     const container = containerRef.current;
@@ -105,9 +103,7 @@ export function useCanvasViewport(
     return () => observer.disconnect();
   }, [containerRef]);
 
-  // ========================================
   // KEEP VIEWPORT WITHIN BOUNDS
-  // ========================================
 
   useEffect(() => {
     if (canvasSize.width <= 0 || canvasSize.height <= 0) {
@@ -134,9 +130,7 @@ export function useCanvasViewport(
     });
   }, [patternWidth, patternHeight, canvasSize.width, canvasSize.height]);
 
-  // ========================================
   // START PAN
-  // ========================================
 
   const startPan = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
@@ -152,9 +146,7 @@ export function useCanvasViewport(
     [viewport.offsetX, viewport.offsetY],
   );
 
-  // ========================================
   // MOVE PAN
-  // ========================================
 
   const movePan = useCallback(
     (event: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -182,17 +174,13 @@ export function useCanvasViewport(
     [patternWidth, patternHeight, canvasSize.width, canvasSize.height],
   );
 
-  // ========================================
   // STOP PAN
-  // ========================================
 
   const stopPan = useCallback(() => {
     isPanningRef.current = false;
   }, []);
 
-  // ========================================
   // ZOOM AT POSITION
-  // ========================================
 
   const zoomAt = useCallback(
     (nextZoom: number, screenX?: number, screenY?: number) => {
@@ -225,9 +213,7 @@ export function useCanvasViewport(
     [containerRef, patternWidth, patternHeight],
   );
 
-  // ========================================
   // ZOOM BUTTONS
-  // ========================================
 
   const zoomIn = useCallback(() => {
     zoomAt(viewport.zoom * 1.25);
@@ -259,9 +245,7 @@ export function useCanvasViewport(
     );
   }, [containerRef, patternWidth, patternHeight]);
 
-  // ========================================
   // FIT TO SCREEN
-  // ========================================
 
   const fitToScreen = useCallback(() => {
     const container = containerRef.current;
@@ -310,9 +294,7 @@ export function useCanvasViewport(
     );
   }, [containerRef, patternWidth, patternHeight]);
 
-  // ========================================
   // TRACKPAD PAN / PINCH ZOOM
-  // ========================================
 
   useEffect(() => {
     const canvas = canvasRef.current;

@@ -17,11 +17,7 @@ import {
 } from "../utils/canvas/renderFinishPattern";
 
 import "../styles/FinishPage.css";
-
-// ========================================
 // HELPERS
-// ========================================
-
 function safeFilename(name: string) {
   return (
     name
@@ -39,19 +35,11 @@ function escapeHTML(value: string) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
-
-// ========================================
 // FINISH PAGE PROPS
-// ========================================
-
 type FinishPageProps = {
   project: FinishProjectState;
 };
-
-// ========================================
 // COMPONENT
-// ========================================
-
 function FinishPage({ project }: FinishPageProps) {
   const navigate = useNavigate();
 
@@ -59,28 +47,16 @@ function FinishPage({ project }: FinishPageProps) {
 
   const pattern = project.pattern;
   const projectName = project.projectName || "Untitled Project";
-
-  // ========================================
   // REFS
-  // ========================================
-
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // ========================================
   // DISPLAY STATE
-  // ========================================
-
   const [displayMode, setDisplayMode] = useState<FinishDisplayMode>("numbers");
 
   const [highlightedHex, setHighlightedHex] = useState<string | null>(null);
 
   const [isPanning, setIsPanning] = useState(false);
-
-  // ========================================
   // SHARED CANVAS VIEWPORT
-  // ========================================
-
   const {
     viewport,
     canvasSize,
@@ -92,11 +68,7 @@ function FinishPage({ project }: FinishPageProps) {
     resetZoom,
     fitToScreen,
   } = useCanvasViewport(canvasRef, containerRef, pattern.width, pattern.height);
-
-  // ========================================
   // COLOR STATISTICS
-  // ========================================
-
   const { allColors, loading: dmcLoading, error: dmcError } = useDmcColors();
 
   const colors = useMemo(
@@ -110,11 +82,7 @@ function FinishPage({ project }: FinishPageProps) {
   );
 
   const exportDisabled = dmcLoading || Boolean(dmcError);
-
-  // ========================================
   // DRAW PATTERN WITH SHARED VIEWPORT
-  // ========================================
-
   useEffect(() => {
     const canvas = canvasRef.current;
 
@@ -136,11 +104,7 @@ function FinishPage({ project }: FinishPageProps) {
       height: canvasSize.height,
     });
   }, [pattern, allColors, displayMode, highlightedHex, viewport, canvasSize]);
-
-  // ========================================
   // AUTOMATIC FIT ON FIRST OPEN
-  // ========================================
-
   const fittedPatternRef = useRef<Pattern | null>(null);
 
   useEffect(() => {
@@ -156,11 +120,7 @@ function FinishPage({ project }: FinishPageProps) {
 
     fitToScreen();
   }, [pattern, canvasSize.width, canvasSize.height, fitToScreen]);
-
-  // ========================================
   // POINTER PAN
-  // ========================================
-
   function handlePointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
     // FinishPage is read-only, so both left
     // and middle mouse buttons can pan.
@@ -189,21 +149,13 @@ function FinishPage({ project }: FinishPageProps) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
   }
-
-  // ========================================
   // BACK TO EDITOR
-  // ========================================
-
   function backToEditor() {
     navigate(`/canvas/${projectId}`, {
       replace: true,
     });
   }
-
-  // ========================================
   // CREATE EXPORT CANVAS
-  // ========================================
-
   function createExportCanvas() {
     if (exportDisabled) {
       return null;
@@ -224,11 +176,7 @@ function FinishPage({ project }: FinishPageProps) {
 
     return exportCanvas;
   }
-
-  // ========================================
   // EXPORT PNG
-  // ========================================
-
   function exportPNG() {
     const exportCanvas = createExportCanvas();
 
@@ -241,11 +189,7 @@ function FinishPage({ project }: FinishPageProps) {
 
     link.click();
   }
-
-  // ========================================
   // EXPORT PDF
-  // ========================================
-
   function exportPDF() {
     const exportCanvas = createExportCanvas();
 
@@ -420,11 +364,7 @@ function FinishPage({ project }: FinishPageProps) {
       });
     }
   }
-
-  // ========================================
   // RENDER
-  // ========================================
-
   return (
     <div className="finish-page">
       {/* HEADER */}

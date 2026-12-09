@@ -11,11 +11,7 @@ import { createFinishProjectState } from "../utils/projects/createFinishProjectS
 
 import type { Project } from "../types/project";
 import type { FinishProjectState } from "../types/finishProject";
-
-// ========================================
 // TYPES
-// ========================================
-
 type LoadedWorkspaceProps = {
   project: Project;
   isFinished: boolean;
@@ -25,11 +21,7 @@ type ProjectLoaderProps = {
   projectId: number;
   isFinished: boolean;
 };
-
-// ========================================
 // LOADED WORKSPACE
-// ========================================
-
 function LoadedWorkspace({ project, isFinished }: LoadedWorkspaceProps) {
   const [initialProject] = useState<FinishProjectState>(() =>
     createFinishProjectState(project),
@@ -53,11 +45,7 @@ function LoadedWorkspace({ project, isFinished }: LoadedWorkspaceProps) {
     </div>
   );
 }
-
-// ========================================
 // PROJECT LOADER
-// ========================================
-
 function ProjectLoader({ projectId, isFinished }: ProjectLoaderProps) {
   const navigate = useNavigate();
 
@@ -68,11 +56,7 @@ function ProjectLoader({ projectId, isFinished }: ProjectLoaderProps) {
   const [error, setError] = useState("");
 
   const [retryCount, setRetryCount] = useState(0);
-
-  // ========================================
   // LOAD PROJECT
-  // ========================================
-
   useEffect(() => {
     let cancelled = false;
 
@@ -108,18 +92,15 @@ function ProjectLoader({ projectId, isFinished }: ProjectLoaderProps) {
       cancelled = true;
     };
   }, [projectId, retryCount]);
-
-  // ========================================
   // LOADING
-  // ========================================
-
   if (loading) {
     return (
       <div className="workspace-status-page" role="status" aria-live="polite">
         <div className="workspace-status-card">
           <span
             className="material-symbols-sharp workspace-loading-icon"
-            aria-hidden="true">
+            aria-hidden="true"
+          >
             progress_activity
           </span>
 
@@ -130,18 +111,15 @@ function ProjectLoader({ projectId, isFinished }: ProjectLoaderProps) {
       </div>
     );
   }
-
-  // ========================================
   // ERROR
-  // ========================================
-
   if (error || !project) {
     return (
       <div className="workspace-status-page">
         <div className="workspace-status-card">
           <span
             className="material-symbols-sharp workspace-status-icon"
-            aria-hidden="true">
+            aria-hidden="true"
+          >
             error
           </span>
 
@@ -158,7 +136,8 @@ function ProjectLoader({ projectId, isFinished }: ProjectLoaderProps) {
             <button
               type="button"
               className="workspace-retry-button"
-              onClick={() => setRetryCount((current) => current + 1)}>
+              onClick={() => setRetryCount((current) => current + 1)}
+            >
               <span className="material-symbols-sharp">refresh</span>
               Try again
             </button>
@@ -167,18 +146,10 @@ function ProjectLoader({ projectId, isFinished }: ProjectLoaderProps) {
       </div>
     );
   }
-
-  // ========================================
   // LOADED PROJECT
-  // ========================================
-
   return <LoadedWorkspace project={project} isFinished={isFinished} />;
 }
-
-// ========================================
 // PROJECT WORKSPACE
-// ========================================
-
 function ProjectWorkspace() {
   const navigate = useNavigate();
 
@@ -188,11 +159,7 @@ function ProjectWorkspace() {
   const projectId = Number(canvasMatch?.params.id ?? finishMatch?.params.id);
 
   const isFinished = finishMatch !== null;
-
-  // ========================================
   // INVALID ROUTE
-  // ========================================
-
   if (
     (!canvasMatch && !finishMatch) ||
     !Number.isSafeInteger(projectId) ||
@@ -203,7 +170,8 @@ function ProjectWorkspace() {
         <div className="workspace-status-card">
           <span
             className="material-symbols-sharp workspace-status-icon"
-            aria-hidden="true">
+            aria-hidden="true"
+          >
             error
           </span>
 
@@ -221,11 +189,7 @@ function ProjectWorkspace() {
       </div>
     );
   }
-
-  // ========================================
   // RENDER
-  // ========================================
-
   return (
     <ProjectLoader
       key={projectId}

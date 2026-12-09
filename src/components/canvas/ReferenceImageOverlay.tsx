@@ -11,9 +11,7 @@ import type {
 
 import type { Viewport } from "../../utils/canvas/drawPattern";
 
-// ========================================
 // TYPES
-// ========================================
 
 type ReferenceImageOverlayProps = {
   referenceImage: ReferenceImage;
@@ -42,9 +40,7 @@ type DragState = {
   target: HTMLElement;
 };
 
-// ========================================
 // CONSTANTS
-// ========================================
 
 const MIN_IMAGE_SIZE = 12;
 
@@ -80,9 +76,7 @@ const RESIZE_HANDLES: {
   },
 ];
 
-// ========================================
 // COMPONENT
-// ========================================
 
 function ReferenceImageOverlay({
   referenceImage,
@@ -107,9 +101,7 @@ function ReferenceImageOverlay({
     };
   }, [onTransformChange, onDraggingChange]);
 
-  // ========================================
   // START DRAG
-  // ========================================
 
   function startDrag(
     event: ReactPointerEvent<HTMLElement>,
@@ -155,9 +147,7 @@ function ReferenceImageOverlay({
     onDraggingChange(true);
   }
 
-  // ========================================
   // PROPORTIONAL RESIZE
-  // ========================================
 
   function calculateResize(
     drag: DragState,
@@ -207,9 +197,7 @@ function ReferenceImageOverlay({
     };
   }
 
-  // ========================================
   // MOVE DRAG
-  // ========================================
 
   function handlePointerMove(event: ReactPointerEvent<HTMLElement>) {
     const drag = dragRef.current;
@@ -243,9 +231,7 @@ function ReferenceImageOverlay({
     }
   }
 
-  // ========================================
   // FINISH DRAG
-  // ========================================
 
   function finishDrag(event: ReactPointerEvent<HTMLElement>) {
     const drag = dragRef.current;
@@ -266,9 +252,7 @@ function ReferenceImageOverlay({
     }
   }
 
-  // ========================================
   // CANCEL DRAG
-  // ========================================
 
   function cancelDrag() {
     const drag = dragRef.current;
@@ -296,9 +280,7 @@ function ReferenceImageOverlay({
     cancelDrag();
   }
 
-  // ========================================
   // KEYBOARD & CLEANUP
-  // ========================================
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -342,9 +324,7 @@ function ReferenceImageOverlay({
     };
   }, []);
 
-  // ========================================
   // SCREEN POSITION
-  // ========================================
 
   const left = viewport.offsetX + referenceImage.x * viewport.zoom;
 
@@ -354,9 +334,7 @@ function ReferenceImageOverlay({
 
   const height = referenceImage.height * viewport.zoom;
 
-  // ========================================
   // RENDER
-  // ========================================
 
   if (!referenceImage.visible) {
     return null;

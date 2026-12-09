@@ -29,22 +29,14 @@ import type { FinishProjectState } from "../types/finishProject";
 import type { Project } from "../types/project";
 
 import "../styles/CanvasPage.css";
-
-// ========================================
 // CANVAS PAGE PROPS
-// ========================================
-
 type CanvasPageProps = {
   project: Project;
   initialPattern: Pattern;
   isActive?: boolean;
   onProjectChange: (project: FinishProjectState) => void;
 };
-
-// ========================================
 // CANVAS PAGE
-// ========================================
-
 function CanvasPage({
   project,
   initialPattern,
@@ -57,11 +49,7 @@ function CanvasPage({
 
   const fabricCount = project.fabric_count ?? 14;
   const fabricColor = project.fabric_color ?? "Antique White";
-
-  // ========================================
   // PROJECT NAME
-  // ========================================
-
   const [projectName, setProjectName] = useState(project.name);
 
   const [isEditingName, setIsEditingName] = useState(false);
@@ -96,11 +84,7 @@ function CanvasPage({
     setDraftName(projectName);
     setIsEditingName(false);
   }
-
-  // ========================================
   // COLOR PALETTES
-  // ========================================
-
   const { allColors, palettes, loading, error, loadPalettes } =
     useColorPalettes();
 
@@ -130,22 +114,14 @@ function CanvasPage({
 
     setSelectedPaletteId(paletteId);
   }
-
-  // ========================================
   // SELECTED TOOL
-  // ========================================
-
   const [selectedTool, setSelectedTool] = useState<Tool>("pencil");
 
   const [selectedColor, setSelectedColor] = useState("#000000");
 
   const [selectedHalfStitchDirection, setSelectedHalfStitchDirection] =
     useState<HalfStitchDirection>("top-left");
-
-  // ========================================
   // CANVAS SETTINGS
-  // ========================================
-
   const {
     settings,
     settingsOpen,
@@ -155,18 +131,10 @@ function CanvasPage({
     closeSettings,
     toggleResize,
   } = useCanvasSettings(project.canvas_settings);
-
-  // ========================================
   // CANVAS RESIZE
-  // ========================================
-
   const [resizeDimensions, setResizeDimensions] =
     useState<ResizeDimensions | null>(null);
-
-  // ========================================
   // PATTERN HISTORY
-  // ========================================
-
   const {
     pattern,
     setPattern,
@@ -178,11 +146,7 @@ function CanvasPage({
     canUndo,
     canRedo,
   } = usePatternHistory(initialPattern, isActive);
-
-  // ========================================
   // CURRENT PROJECT STATE
-  // ========================================
-
   const currentProject = useMemo<FinishProjectState>(
     () => ({
       projectId,
@@ -211,11 +175,7 @@ function CanvasPage({
   useEffect(() => {
     onProjectChange(currentProject);
   }, [currentProject, onProjectChange]);
-
-  // ========================================
   // REFERENCE IMAGE
-  // ========================================
-
   const [imageToolOpen, setImageToolOpen] = useState(false);
 
   const [isImageDragging, setIsImageDragging] = useState(false);
@@ -241,11 +201,7 @@ function CanvasPage({
     shiftImage,
     removeImage,
   } = useReferenceImage(pattern.width, pattern.height);
-
-  // ========================================
   // PROJECT AUTOSAVE
-  // ========================================
-
   const autosaveData = useMemo<ProjectAutosaveData>(
     () => ({
       name: projectName,
@@ -286,22 +242,14 @@ function CanvasPage({
     data: autosaveData,
     paused: autosavePaused,
   });
-
-  // ========================================
   // SAVE STATUS LABEL
-  // ========================================
-
   const saveStatusLabels = {
     saved: "All changes saved",
     unsaved: "Unsaved changes",
     saving: "Saving changes...",
     error: "Save failed",
   };
-
-  // ========================================
   // SWAP TOOL
-  // ========================================
-
   const [swapFromColor, setSwapFromColor] = useState<string | null>(null);
 
   const [swapToColor, setSwapToColor] = useState<string | null>(null);
@@ -310,11 +258,7 @@ function CanvasPage({
     setSwapFromColor(null);
     setSwapToColor(null);
   }
-
-  // ========================================
   // CANVAS SETTINGS HANDLERS
-  // ========================================
-
   function handleToggleResize() {
     if (isImageDragging) return;
 
@@ -337,11 +281,7 @@ function CanvasPage({
 
     toggleSettings();
   }
-
-  // ========================================
   // IMAGE TOOL HANDLERS
-  // ========================================
-
   function handleToggleImageTool() {
     if (isImageDragging) return;
 
@@ -361,11 +301,7 @@ function CanvasPage({
 
     setImageToolOpen(false);
   }
-
-  // ========================================
   // TOOL HANDLERS
-  // ========================================
-
   function handleToolChange(tool: Tool) {
     if (isResizing || isImageDragging) {
       return;
@@ -406,11 +342,7 @@ function CanvasPage({
       swapColors(currentPattern, swapFromColor, color),
     );
   }
-
-  // ========================================
   // HISTORY HANDLERS
-  // ========================================
-
   const historyDisabled =
     resizeDimensions !== null || isImageDragging || isDrawing;
 
@@ -425,11 +357,7 @@ function CanvasPage({
 
     redo();
   }
-
-  // ========================================
   // NAVIGATION
-  // ========================================
-
   const [isNavigating, setIsNavigating] = useState(false);
 
   const navigationLockRef = useRef(false);
@@ -471,11 +399,7 @@ function CanvasPage({
   function handleFinish() {
     void handleNavigation(`/finished/${projectId}`);
   }
-
-  // ========================================
   // RENDER
-  // ========================================
-
   return (
     <div className="app">
       {/* HEADER */}

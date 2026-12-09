@@ -5,9 +5,7 @@ import ProjectPreview from "./ProjectPreview";
 
 import type { Project } from "../../types/project";
 
-// ========================================
 // PROPS
-// ========================================
 
 interface Props {
   project: Project;
@@ -16,9 +14,7 @@ interface Props {
   onDelete: (project: Project) => void;
 }
 
-// ========================================
 // PROJECT CARD
-// ========================================
 
 function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
   const navigate = useNavigate();
@@ -29,17 +25,13 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
 
   const height = project.pattern_data?.height ?? project.height;
 
-  // ========================================
   // OPEN PROJECT
-  // ========================================
 
   function handleOpenProject() {
     navigate(`/canvas/${project.project_id}`);
   }
 
-  // ========================================
   // RENDER
-  // ========================================
 
   return (
     <div className={`project-card-wrapper ${isFlipped ? "flipped" : ""}`}>
@@ -53,7 +45,8 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
             onClick={handleOpenProject}
             disabled={isFlipped}
             aria-label={`Open ${project.name}`}
-            title={`Open ${project.name}`}>
+            title={`Open ${project.name}`}
+          >
             <ProjectPreview project={project} />
           </button>
 
@@ -82,7 +75,8 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
               aria-label={`Options for ${project.name}`}
               aria-expanded={isFlipped}
               title="Project options"
-              onClick={() => setIsFlipped(true)}>
+              onClick={() => setIsFlipped(true)}
+            >
               <span className="material-symbols-sharp" aria-hidden="true">
                 more_horiz
               </span>
@@ -101,7 +95,8 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
               className="more-button"
               aria-label="Close options"
               title="Close options"
-              onClick={() => setIsFlipped(false)}>
+              onClick={() => setIsFlipped(false)}
+            >
               <span className="material-symbols-sharp" aria-hidden="true">
                 close
               </span>
@@ -116,7 +111,8 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
               onClick={() => {
                 setIsFlipped(false);
                 onEdit(project);
-              }}>
+              }}
+            >
               <span className="material-symbols-sharp" aria-hidden="true">
                 edit
               </span>
@@ -128,7 +124,8 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
               onClick={() => {
                 setIsFlipped(false);
                 onDuplicate(project);
-              }}>
+              }}
+            >
               <span className="material-symbols-sharp" aria-hidden="true">
                 content_copy
               </span>
@@ -141,7 +138,8 @@ function ProjectCard({ project, onEdit, onDuplicate, onDelete }: Props) {
               onClick={() => {
                 setIsFlipped(false);
                 onDelete(project);
-              }}>
+              }}
+            >
               <span className="material-symbols-sharp" aria-hidden="true">
                 delete
               </span>

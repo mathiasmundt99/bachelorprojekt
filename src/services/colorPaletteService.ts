@@ -53,11 +53,7 @@ async function checkPaletteOwnership(
     throw new Error("Palette not found or access denied.");
   }
 }
-
-// ========================================
 // READ - FETCH ALL DMC COLORS
-// ========================================
-
 export const getAllDMCColors = async (): Promise<DMCColor[]> => {
   const { data, error } = await supabase
     .from("dmc_colors")
@@ -76,11 +72,7 @@ export const getAllDMCColors = async (): Promise<DMCColor[]> => {
     hex: color.hex_code,
   }));
 };
-
-// ========================================
 // READ - FETCH USER COLOR PALETTES
-// ========================================
-
 export const getUserColorPalettes = async (
   allColors?: DMCColor[],
 ): Promise<UserColorPalette[]> => {
@@ -134,11 +126,7 @@ export const getUserColorPalettes = async (
       }),
   }));
 };
-
-// ========================================
 // CREATE - CREATE COLOR PALETTE
-// ========================================
-
 export const createColorPalette = async (
   name: string,
   colorCodes: string[],
@@ -197,11 +185,7 @@ export const createColorPalette = async (
 
   return palette;
 };
-
-// ========================================
 // UPDATE - RENAME COLOR PALETTE
-// ========================================
-
 export const renameColorPalette = async (
   paletteId: number,
   name: string,
@@ -232,11 +216,7 @@ export const renameColorPalette = async (
     throw new Error("Palette not found or access denied.");
   }
 };
-
-// ========================================
 // UPDATE - ADD COLORS TO PALETTE
-// ========================================
-
 export const addColorsToPalette = async (
   paletteId: number,
   colorCodes: string[],
@@ -273,11 +253,7 @@ export const addColorsToPalette = async (
 
   if (error) throw error;
 };
-
-// ========================================
 // UPDATE - REMOVE COLOR FROM PALETTE
-// ========================================
-
 export const removeColorFromPalette = async (
   paletteId: number,
   colorCode: string,
@@ -300,11 +276,7 @@ export const removeColorFromPalette = async (
     throw new Error("Color not found in this palette.");
   }
 };
-
-// ========================================
 // DELETE - DELETE COLOR PALETTE
-// ========================================
-
 export const deleteColorPalette = async (
   paletteId: number,
 ): Promise<void> => {

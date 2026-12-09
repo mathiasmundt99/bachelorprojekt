@@ -42,9 +42,7 @@ export function usePatternHistory(initialPattern: Pattern, isActive = true) {
     strokeStart: null,
   }));
 
-  // ========================================
   // UPDATE PATTERN
-  // ========================================
 
   const setPattern = useCallback(
     (update: Pattern | ((current: Pattern) => Pattern)) => {
@@ -76,9 +74,7 @@ export function usePatternHistory(initialPattern: Pattern, isActive = true) {
     [],
   );
 
-  // ========================================
   // BEGIN STROKE
-  // ========================================
 
   const beginStroke = useCallback(() => {
     setHistory((current) => {
@@ -91,9 +87,7 @@ export function usePatternHistory(initialPattern: Pattern, isActive = true) {
     });
   }, []);
 
-  // ========================================
   // END STROKE
-  // ========================================
 
   const endStroke = useCallback(() => {
     setHistory((current) => {
@@ -117,9 +111,7 @@ export function usePatternHistory(initialPattern: Pattern, isActive = true) {
     });
   }, []);
 
-  // ========================================
   // UNDO
-  // ========================================
 
   const undo = useCallback(() => {
     setHistory((current) => {
@@ -137,9 +129,7 @@ export function usePatternHistory(initialPattern: Pattern, isActive = true) {
     });
   }, []);
 
-  // ========================================
   // REDO
-  // ========================================
 
   const redo = useCallback(() => {
     setHistory((current) => {
@@ -157,9 +147,7 @@ export function usePatternHistory(initialPattern: Pattern, isActive = true) {
     });
   }, []);
 
-  // ========================================
   // KEYBOARD SHORTCUTS
-  // ========================================
 
   useEffect(() => {
     if (!isActive) return;
@@ -202,9 +190,7 @@ export function usePatternHistory(initialPattern: Pattern, isActive = true) {
     };
   }, [undo, redo, isActive]);
 
-  // ========================================
   // RETURN HISTORY STATE
-  // ========================================
 
   return {
     pattern: history.present,

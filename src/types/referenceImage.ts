@@ -16,19 +16,11 @@ export type ReferenceImage = {
   locked: boolean;
   visible: boolean;
 };
-
-// ========================================
 // STORED REFERENCE IMAGE
-// ========================================
-
 export type StoredReferenceImage = Omit<ReferenceImage, "src"> & {
   storagePath: string;
 };
-
-// ========================================
 // IMAGE TOOL TYPES
-// ========================================
-
 export type ReferenceImageMode = "move" | "resize";
 
 export type ReferenceImageTransform = {
@@ -39,9 +31,5 @@ export type ReferenceImageTransform = {
 };
 
 export type ReferenceImageResizeHandle = "nw" | "ne" | "se" | "sw";
-
-// ========================================
 // DEFAULT SETTINGS
-// ========================================
-
 export const DEFAULT_REFERENCE_IMAGE_OPACITY = 0.5;

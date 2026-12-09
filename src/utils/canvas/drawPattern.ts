@@ -5,17 +5,9 @@ import type { ReferenceImage } from "../../types/referenceImage";
 import { drawGrid } from "./drawGrid";
 import { drawStitchLabels } from "./drawStitchLabels";
 import { drawReferenceImage } from "./drawReferenceImage";
-
-// ========================================
 // CONSTANTS
-// ========================================
-
 export const CELL_SIZE = 24;
-
-// ========================================
 // TYPES
-// ========================================
-
 export type Viewport = {
   zoom: number;
   offsetX: number;
@@ -60,11 +52,7 @@ type DrawPatternOptions = {
 
   backgroundColor?: string;
 };
-
-// ========================================
 // DRAW PATTERN
-// ========================================
-
 export function drawPattern({
   canvas,
   pattern,
@@ -109,11 +97,7 @@ export function drawPattern({
   if (canvas.height !== pixelHeight) {
     canvas.height = pixelHeight;
   }
-
-  // ========================================
   // CLEAR CANVAS
-  // ========================================
-
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -130,11 +114,7 @@ export function drawPattern({
   const patternWidth = pattern.width * CELL_SIZE;
 
   const patternHeight = pattern.height * CELL_SIZE;
-
-  // ========================================
   // DISPLAY COLOR
-  // ========================================
-
   function getDisplayColor(color: string): string {
     if (
       highlightedHex !== null &&
@@ -145,19 +125,11 @@ export function drawPattern({
 
     return color;
   }
-
-  // ========================================
   // PATTERN BACKGROUND
-  // ========================================
-
   ctx.fillStyle = backgroundColor;
 
   ctx.fillRect(0, 0, patternWidth, patternHeight);
-
-  // ========================================
   // REFERENCE IMAGE
-  // ========================================
-
   drawReferenceImage({
     ctx,
     referenceImage,
@@ -165,11 +137,7 @@ export function drawPattern({
     canvasWidth: patternWidth,
     canvasHeight: patternHeight,
   });
-
-  // ========================================
   // FULL STITCHES
-  // ========================================
-
   for (let y = 0; y < pattern.height; y++) {
     for (let x = 0; x < pattern.width; x++) {
       const color = pattern.stitches[y][x];
@@ -181,11 +149,7 @@ export function drawPattern({
       ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
     }
   }
-
-  // ========================================
   // HALF STITCHES
-  // ========================================
-
   for (const stitch of pattern.halfStitches ?? []) {
     const x = stitch.x * CELL_SIZE;
 
@@ -237,11 +201,7 @@ export function drawPattern({
 
     ctx.fill();
   }
-
-  // ========================================
   // GRID
-  // ========================================
-
   drawGrid({
     ctx,
     pattern,
@@ -249,11 +209,7 @@ export function drawPattern({
     cellSize: CELL_SIZE,
     zoom: viewport.zoom,
   });
-
-  // ========================================
   // STITCH LABELS
-  // ========================================
-
   drawStitchLabels({
     ctx,
     pattern,
@@ -265,11 +221,7 @@ export function drawPattern({
     forceLabels,
     highlightedHex,
   });
-
-  // ========================================
   // BACKSTITCHES
-  // ========================================
-
   ctx.save();
 
   ctx.lineCap = "round";
@@ -291,11 +243,7 @@ export function drawPattern({
   }
 
   ctx.restore();
-
-  // ========================================
   // FRENCH KNOTS
-  // ========================================
-
   for (const knot of pattern.frenchKnots ?? []) {
     ctx.fillStyle = getDisplayColor(knot.color);
 
@@ -311,11 +259,7 @@ export function drawPattern({
 
     ctx.fill();
   }
-
-  // ========================================
   // BACKSTITCH PREVIEW
-  // ========================================
-
   if (backstitchPreview) {
     ctx.save();
 
@@ -371,11 +315,7 @@ export function drawPattern({
 
     ctx.restore();
   }
-
-  // ========================================
   // COLUMN AND ROW NUMBERS
-  // ========================================
-
   if (!showCoordinates) return;
 
   ctx.save();

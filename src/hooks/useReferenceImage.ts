@@ -8,19 +8,11 @@ import {
 } from "../types/referenceImage";
 
 import { CELL_SIZE } from "../utils/canvas/drawPattern";
-
-// ========================================
 // CONSTANTS
-// ========================================
-
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
 const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
-
-// ========================================
 // HELPERS
-// ========================================
-
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
@@ -38,11 +30,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     image.src = src;
   });
 }
-
-// ========================================
 // FIT IMAGE TO CANVAS
-// ========================================
-
 function fitImageToCanvas(
   naturalWidth: number,
   naturalHeight: number,
@@ -67,11 +55,7 @@ function fitImageToCanvas(
     height,
   };
 }
-
-// ========================================
 // REFERENCE IMAGE HOOK
-// ========================================
-
 export function useReferenceImage(patternWidth: number, patternHeight: number) {
   const [referenceImage, setReferenceImage] = useState<ReferenceImage | null>(
     null,
@@ -92,11 +76,7 @@ export function useReferenceImage(patternWidth: number, patternHeight: number) {
   const pendingUrlRef = useRef<string | null>(null);
 
   const uploadIdRef = useRef(0);
-
-  // ========================================
   // CLEANUP
-  // ========================================
-
   useEffect(() => {
     return () => {
       uploadIdRef.current += 1;
@@ -112,11 +92,7 @@ export function useReferenceImage(patternWidth: number, patternHeight: number) {
       }
     };
   }, []);
-
-  // ========================================
   // UPLOAD IMAGE
-  // ========================================
-
   async function uploadImage(file: File) {
     setError("");
 
@@ -208,11 +184,7 @@ export function useReferenceImage(patternWidth: number, patternHeight: number) {
       }
     }
   }
-
-  // ========================================
   // UPDATE TRANSFORM
-  // ========================================
-
   function updateImageTransform(updates: Partial<ReferenceImageTransform>) {
     setReferenceImage((current) => {
       if (!current || current.locked) {
@@ -225,30 +197,18 @@ export function useReferenceImage(patternWidth: number, patternHeight: number) {
       };
     });
   }
-
-  // ========================================
   // MOVE IMAGE
-  // ========================================
-
   function moveImage(x: number, y: number) {
     updateImageTransform({
       x,
       y,
     });
   }
-
-  // ========================================
   // RESIZE IMAGE
-  // ========================================
-
   function resizeImage(transform: ReferenceImageTransform) {
     updateImageTransform(transform);
   }
-
-  // ========================================
   // OPACITY
-  // ========================================
-
   function setImageOpacity(opacity: number) {
     setReferenceImage((current) => {
       if (!current) return null;
@@ -259,11 +219,7 @@ export function useReferenceImage(patternWidth: number, patternHeight: number) {
       };
     });
   }
-
-  // ========================================
   // LOCK
-  // ========================================
-
   function toggleImageLock() {
     setReferenceImage((current) => {
       if (!current) return null;
@@ -274,11 +230,7 @@ export function useReferenceImage(patternWidth: number, patternHeight: number) {
       };
     });
   }
-
-  // ========================================
   // VISIBILITY
-  // ========================================
-
   function toggleImageVisibility() {
     setReferenceImage((current) => {
       if (!current) return null;
@@ -289,11 +241,7 @@ export function useReferenceImage(patternWidth: number, patternHeight: number) {
       };
     });
   }
-
-  // ========================================
   // RESET IMAGE TRANSFORM
-  // ========================================
-
   function resetImageTransform() {
     setReferenceImage((current) => {
       if (!current || current.locked) {
@@ -313,11 +261,7 @@ export function useReferenceImage(patternWidth: number, patternHeight: number) {
       };
     });
   }
-
-  // ========================================
   // SHIFT IMAGE WITH CANVAS RESIZE
-  // ========================================
-
   function shiftImage(deltaX: number, deltaY: number) {
     setReferenceImage((current) => {
       if (!current) return null;
@@ -329,11 +273,7 @@ export function useReferenceImage(patternWidth: number, patternHeight: number) {
       };
     });
   }
-
-  // ========================================
   // REMOVE IMAGE
-  // ========================================
-
   function removeImage() {
     uploadIdRef.current += 1;
 
@@ -353,11 +293,7 @@ export function useReferenceImage(patternWidth: number, patternHeight: number) {
     setLoading(false);
     setError("");
   }
-
-  // ========================================
   // RETURN
-  // ========================================
-
   return {
     referenceImage,
     imageElement,

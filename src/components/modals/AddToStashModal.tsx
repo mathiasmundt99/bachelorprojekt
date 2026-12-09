@@ -40,9 +40,7 @@ function AddToStashModal({
     .map((code) => dmcColors.find((color) => color.code === code))
     .filter((color) => color !== undefined);
 
-  // ========================================
   // CLOSE ON ESCAPE
-  // ========================================
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -58,9 +56,7 @@ function AddToStashModal({
     };
   }, [onClose]);
 
-  // ========================================
   // SELECT / DESELECT COLOR
-  // ========================================
 
   function toggleColor(code: string) {
     if (existingCodes.has(code)) return;
@@ -72,9 +68,7 @@ function AddToStashModal({
     );
   }
 
-  // ========================================
   // RENDER
-  // ========================================
 
   return (
     <div

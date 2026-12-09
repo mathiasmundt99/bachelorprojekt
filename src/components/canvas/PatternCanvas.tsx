@@ -34,9 +34,7 @@ import {
 import CanvasResizeHandles from "./CanvasResizeHandles";
 import ReferenceImageOverlay from "./ReferenceImageOverlay";
 
-// ========================================
 // TYPES
-// ========================================
 
 type Point = {
   x: number;
@@ -82,9 +80,7 @@ type PatternCanvasProps = {
   onStrokeEnd: () => void;
 };
 
-// ========================================
 // COMPONENT
-// ========================================
 
 function PatternCanvas({
   pattern,
@@ -121,9 +117,7 @@ function PatternCanvas({
 
   const isDrawingDisabled = isResizing || imageToolOpen;
 
-  // ========================================
   // VIEWPORT
-  // ========================================
 
   const { viewport, setViewport, canvasSize, startPan, movePan, stopPan } =
     useCanvasViewport(
@@ -134,9 +128,7 @@ function PatternCanvas({
       isViewportLocked,
     );
 
-  // ========================================
   // CANVAS RESIZE
-  // ========================================
 
   function handleResizeViewportChange(nextViewport: Viewport) {
     const deltaX = (viewport.offsetX - nextViewport.offsetX) / viewport.zoom;
@@ -163,9 +155,7 @@ function PatternCanvas({
     setIsResizeDragging(previewBounds !== null);
   }, [previewBounds]);
 
-  // ========================================
   // DRAWING STATE
-  // ========================================
 
   const isPaintingRef = useRef(false);
 
@@ -176,9 +166,7 @@ function PatternCanvas({
   const [backstitchPreview, setBackstitchPreview] =
     useState<BackstitchPreview | null>(null);
 
-  // ========================================
   // DRAW PATTERN
-  // ========================================
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -215,18 +203,14 @@ function PatternCanvas({
     isDrawingDisabled,
   ]);
 
-  // ========================================
   // RESET BACKSTITCH PREVIEW
-  // ========================================
 
   useEffect(() => {
     backstitchStartRef.current = null;
     setBackstitchPreview(null);
   }, [selectedTool, isDrawingDisabled]);
 
-  // ========================================
   // MODE CLEANUP
-  // ========================================
 
   useEffect(() => {
     if (!isResizing && previewBounds) {
@@ -247,9 +231,7 @@ function PatternCanvas({
     }
   }, [isViewportLocked, stopPan]);
 
-  // ========================================
   // KEYBOARD EVENTS
-  // ========================================
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -270,9 +252,7 @@ function PatternCanvas({
     };
   }, [isResizing, cancelResize]);
 
-  // ========================================
   // UPDATE BACKSTITCH PREVIEW COLOR
-  // ========================================
 
   useEffect(() => {
     setBackstitchPreview((current) => {
@@ -285,9 +265,7 @@ function PatternCanvas({
     });
   }, [selectedColor]);
 
-  // ========================================
   // POINTER POSITION
-  // ========================================
 
   function getPatternPosition(
     event: ReactPointerEvent<HTMLCanvasElement>,
@@ -356,9 +334,7 @@ function PatternCanvas({
     };
   }
 
-  // ========================================
   // STITCH HIT DETECTION
-  // ========================================
 
   function findFrenchKnot(currentPattern: Pattern, position: Point) {
     const hitRadius = CELL_SIZE * 0.3;
@@ -440,9 +416,7 @@ function PatternCanvas({
     });
   }
 
-  // ========================================
   // FULL STITCH & HALF STITCH
-  // ========================================
 
   function paintCell(x: number, y: number) {
     if (
@@ -510,9 +484,7 @@ function PatternCanvas({
     });
   }
 
-  // ========================================
   // FRENCH KNOT
-  // ========================================
 
   function placeFrenchKnot(x: number, y: number) {
     if (
@@ -548,9 +520,7 @@ function PatternCanvas({
     });
   }
 
-  // ========================================
   // BACKSTITCH
-  // ========================================
 
   function placeBackstitch(x: number, y: number) {
     const point = { x, y };
@@ -617,9 +587,7 @@ function PatternCanvas({
     });
   }
 
-  // ========================================
   // ERASER
-  // ========================================
 
   function eraseAtPointer(event: ReactPointerEvent<HTMLCanvasElement>) {
     const position = getPatternPosition(event);
@@ -681,9 +649,7 @@ function PatternCanvas({
     });
   }
 
-  // ========================================
   // FILL TOOL
-  // ========================================
 
   function fillArea(startX: number, startY: number) {
     onPatternChange((currentPattern) =>
@@ -691,9 +657,7 @@ function PatternCanvas({
     );
   }
 
-  // ========================================
   // COLOR PICKING
-  // ========================================
 
   function getColorFromPointer(
     event: ReactPointerEvent<HTMLCanvasElement>,
@@ -738,9 +702,7 @@ function PatternCanvas({
     onSwapColorSelect(color);
   }
 
-  // ========================================
   // PAN OVER IMAGE OVERLAY
-  // ========================================
 
   function handleWrapperPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.button !== 1 || isViewportLocked) {
@@ -759,9 +721,7 @@ function PatternCanvas({
     startPan(event);
   }
 
-  // ========================================
   // POINTER DOWN
-  // ========================================
 
   function handlePointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (isViewportLocked) return;
@@ -861,9 +821,7 @@ function PatternCanvas({
     }
   }
 
-  // ========================================
   // POINTER MOVE
-  // ========================================
 
   function handlePointerMove(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (isViewportLocked) return;
@@ -931,9 +889,7 @@ function PatternCanvas({
     paintCell(cell.x, cell.y);
   }
 
-  // ========================================
   // POINTER UP
-  // ========================================
 
   function handlePointerUp(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (isPaintingRef.current) {
@@ -950,9 +906,7 @@ function PatternCanvas({
     }
   }
 
-  // ========================================
   // POINTER LEAVE
-  // ========================================
 
   function handlePointerLeave() {
     if (selectedTool !== "backstitch") {
@@ -969,9 +923,7 @@ function PatternCanvas({
     });
   }
 
-  // ========================================
   // RENDER
-  // ========================================
 
   return (
     <div
@@ -983,7 +935,8 @@ function PatternCanvas({
       ]
         .filter(Boolean)
         .join(" ")}
-      onPointerDownCapture={handleWrapperPointerDown}>
+      onPointerDownCapture={handleWrapperPointerDown}
+    >
       <canvas
         ref={canvasRef}
         className="pattern-canvas"

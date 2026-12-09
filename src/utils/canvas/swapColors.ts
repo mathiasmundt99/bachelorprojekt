@@ -12,11 +12,7 @@ export function swapColors(
   }
 
   let hasChanges = false;
-
-  // ========================================
   // SWAP FULL STITCH COLORS
-  // ========================================
-
   const newStitches = pattern.stitches.map((row) =>
     row.map((color) => {
       if (color?.toLowerCase() === normalizedFromColor) {
@@ -27,11 +23,7 @@ export function swapColors(
       return color;
     }),
   );
-
-  // ========================================
   // SWAP HALF STITCH COLORS
-  // ========================================
-
   const newHalfStitches = (pattern.halfStitches ?? []).map((stitch) => {
     if (stitch.color.toLowerCase() === normalizedFromColor) {
       hasChanges = true;
@@ -44,11 +36,7 @@ export function swapColors(
 
     return stitch;
   });
-
-  // ========================================
   // SWAP BACKSTITCH COLORS
-  // ========================================
-
   const newBackstitches = (pattern.backstitches ?? []).map((stitch) => {
     if (stitch.color.toLowerCase() === normalizedFromColor) {
       hasChanges = true;
@@ -61,11 +49,7 @@ export function swapColors(
 
     return stitch;
   });
-
-  // ========================================
   // SWAP FRENCH KNOT COLORS
-  // ========================================
-
   const newFrenchKnots = (pattern.frenchKnots ?? []).map((knot) => {
     if (knot.color.toLowerCase() === normalizedFromColor) {
       hasChanges = true;
@@ -78,11 +62,7 @@ export function swapColors(
 
     return knot;
   });
-
-  // ========================================
   // RETURN UPDATED PATTERN
-  // ========================================
-
   if (!hasChanges) return pattern;
 
   return {

@@ -4,11 +4,7 @@ import type { Project } from "../types/project";
 import type { Pattern } from "../types/pattern";
 import type { CanvasSettings } from "../types/canvasSettings";
 import type { StoredReferenceImage } from "../types/referenceImage";
-
-// ========================================
 // PROJECT INPUT
-// ========================================
-
 export interface ProjectInput {
   name: string;
   width: number;
@@ -26,11 +22,7 @@ export type UpdateProjectInput = Partial<
     reference_image: StoredReferenceImage | null;
   }
 >;
-
-// ========================================
 // AUTHENTICATION
-// ========================================
-
 async function checkAuthenticatedUser() {
   const {
     data: { user },
@@ -47,21 +39,13 @@ async function checkAuthenticatedUser() {
 
   return user;
 }
-
-// ========================================
 // VALIDATE PROJECT ID
-// ========================================
-
 function validateProjectId(projectId: number) {
   if (!Number.isSafeInteger(projectId) || projectId <= 0) {
     throw new Error("Ugyldigt projekt-ID.");
   }
 }
-
-// ========================================
 // CREATE PROJECT
-// ========================================
-
 export async function createProject(project: ProjectInput): Promise<Project> {
   const user = await checkAuthenticatedUser();
 
@@ -81,11 +65,7 @@ export async function createProject(project: ProjectInput): Promise<Project> {
 
   return data;
 }
-
-// ========================================
 // GET USER PROJECTS
-// ========================================
-
 export async function getUserProjects(): Promise<Project[]> {
   const user = await checkAuthenticatedUser();
 
@@ -102,11 +82,7 @@ export async function getUserProjects(): Promise<Project[]> {
 
   return data ?? [];
 }
-
-// ========================================
 // GET PROJECT BY ID
-// ========================================
-
 export async function getProjectById(projectId: number): Promise<Project> {
   validateProjectId(projectId);
 
@@ -130,11 +106,7 @@ export async function getProjectById(projectId: number): Promise<Project> {
 
   return data;
 }
-
-// ========================================
 // UPDATE PROJECT
-// ========================================
-
 export async function updateProject(
   projectId: number,
   updates: UpdateProjectInput,
@@ -166,11 +138,7 @@ export async function updateProject(
 
   return data;
 }
-
-// ========================================
 // DELETE PROJECT
-// ========================================
-
 export async function deleteProject(projectId: number): Promise<Project> {
   validateProjectId(projectId);
 
