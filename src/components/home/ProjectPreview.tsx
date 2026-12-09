@@ -7,17 +7,13 @@ import { drawPattern, CELL_SIZE } from "../../utils/canvas/drawPattern";
 
 import { createEmptyPattern } from "../../utils/canvas/createEmptyPattern";
 
-// ========================================
 // PROPS
-// ========================================
 
 interface ProjectPreviewProps {
   project: Project;
 }
 
-// ========================================
 // PREVIEW SETTINGS
-// ========================================
 
 const PREVIEW_PADDING = 0;
 
@@ -25,9 +21,7 @@ const MIN_GRID_CELL_SIZE = 8;
 
 const EMPTY_COLOR_MAP = new Map<string, string>();
 
-// ========================================
 // FABRIC COLORS
-// ========================================
 
 const fabricColors: Record<string, string> = {
   "Antique White": "#F5F0E6",
@@ -38,9 +32,7 @@ const fabricColors: Record<string, string> = {
   Black: "#292929",
 };
 
-// ========================================
 // PROJECT PREVIEW
-// ========================================
 
 function ProjectPreview({ project }: ProjectPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -51,9 +43,7 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
     fabricColors[project.fabric_color ?? "Antique White"] ??
     fabricColors["Antique White"];
 
-  // ========================================
   // RENDER PREVIEW
-  // ========================================
 
   useEffect(() => {
     const container = containerRef.current;
@@ -80,9 +70,7 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
         return;
       }
 
-      // ========================================
       // PATTERN DIMENSIONS
-      // ========================================
 
       const patternWidth = pattern.width * CELL_SIZE;
 
@@ -92,9 +80,7 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
 
       const availableHeight = height - PREVIEW_PADDING * 2;
 
-      // ========================================
       // FIT PATTERN
-      // ========================================
 
       const zoom = Math.min(
         availableWidth / patternWidth,
@@ -109,9 +95,7 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
 
       const offsetY = (height - scaledHeight) / 2;
 
-      // ========================================
       // PREVIEW SETTINGS
-      // ========================================
 
       const showGrid = CELL_SIZE * zoom >= MIN_GRID_CELL_SIZE;
 
@@ -122,9 +106,7 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
         majorGridInterval: 10,
       };
 
-      // ========================================
       // DRAW PATTERN
-      // ========================================
 
       drawPattern({
         canvas,
@@ -154,15 +136,11 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
       });
     }
 
-    // ========================================
     // INITIAL RENDER
-    // ========================================
 
     renderPreview();
 
-    // ========================================
     // RESPONSIVE PREVIEW
-    // ========================================
 
     const resizeObserver = new ResizeObserver(() => {
       renderPreview();
@@ -175,15 +153,14 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
     };
   }, [project.pattern_data, project.width, project.height, fabricColor]);
 
-  // ========================================
   // RENDER
-  // ========================================
 
   return (
     <div
       ref={containerRef}
       className="project-preview-container"
-      style={{ backgroundColor: fabricColor }}>
+      style={{ backgroundColor: fabricColor }}
+    >
       <canvas
         ref={canvasRef}
         className="project-preview-canvas"

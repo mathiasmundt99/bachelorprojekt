@@ -7,11 +7,7 @@ import { createDmcCodeMap } from "../colors/colorUtils";
 import { createStitchSymbolMap, getStitchSymbol } from "./stitchSymbols";
 
 import { drawPattern, CELL_SIZE, type Viewport } from "./drawPattern";
-
-// ========================================
 // TYPES
-// ========================================
-
 export type FinishDisplayMode = "numbers" | "symbols" | "colors";
 
 export type FinishColor = {
@@ -33,11 +29,7 @@ type StitchCountType =
   | "halfStitches"
   | "backstitches"
   | "frenchKnots";
-
-// ========================================
 // COLOR STATISTICS
-// ========================================
-
 export function getFinishColors(
   pattern: Pattern,
   allColors: DMCColor[],
@@ -119,11 +111,7 @@ export function getFinishColors(
       }) || a.hex.localeCompare(b.hex),
   );
 }
-
-// ========================================
 // RENDER OPTIONS
-// ========================================
-
 type RenderOptions = {
   canvas: HTMLCanvasElement;
   pattern: Pattern;
@@ -140,11 +128,7 @@ type RenderOptions = {
 
   forExport?: boolean;
 };
-
-// ========================================
 // RENDER FINISHED PATTERN
-// ========================================
-
 export function renderFinishPattern({
   canvas,
   pattern,

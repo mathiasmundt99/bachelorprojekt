@@ -2,9 +2,7 @@ import { useRef } from "react";
 
 import type { ProjectSortOrder } from "../../hooks/useProjectFilters";
 
-// ========================================
 // TYPES
-// ========================================
 
 type ProjectFiltersProps = {
   searchQuery: string;
@@ -20,9 +18,7 @@ type ProjectFiltersProps = {
   onClearSearch: () => void;
 };
 
-// ========================================
 // SORT OPTIONS
-// ========================================
 
 const sortOptions: {
   value: ProjectSortOrder;
@@ -46,9 +42,7 @@ const sortOptions: {
   },
 ];
 
-// ========================================
 // MATERIAL ICON
-// ========================================
 
 function MaterialIcon({ name }: { name: string }) {
   return (
@@ -58,9 +52,7 @@ function MaterialIcon({ name }: { name: string }) {
   );
 }
 
-// ========================================
 // COMPONENT
-// ========================================
 
 function ProjectFilters({
   searchQuery,
@@ -111,7 +103,8 @@ function ProjectFilters({
               title="Clear search"
               aria-label="Clear search"
               disabled={disabled}
-              onClick={handleClearSearch}>
+              onClick={handleClearSearch}
+            >
               <MaterialIcon name="close" />
             </button>
           )}
@@ -129,7 +122,8 @@ function ProjectFilters({
             disabled={disabled}
             onChange={(event) =>
               onSortChange(event.target.value as ProjectSortOrder)
-            }>
+            }
+          >
             {sortOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}

@@ -26,9 +26,7 @@ import { deleteColorPalette } from "../../services/colorPaletteService";
 
 import "../../styles/modals/NewProject.css";
 
-// ========================================
 // MODAL PROPS
-// ========================================
 
 interface NewProjectModalProps {
   onClose: () => void;
@@ -36,9 +34,7 @@ interface NewProjectModalProps {
   onProjectUpdated?: (project: Project) => void;
 }
 
-// ========================================
 // FABRIC OPTIONS
-// ========================================
 
 const fabricCounts = [11, 14, 16, 18];
 
@@ -51,9 +47,7 @@ const fabricColors = [
   { name: "Black", hex: "#292929" },
 ];
 
-// ========================================
 // NEW PROJECT MODAL
-// ========================================
 
 function NewProjectModal({
   onClose,
@@ -64,17 +58,13 @@ function NewProjectModal({
 
   const isEditing = Boolean(project);
 
-  // ========================================
   // PROJECT NAME
-  // ========================================
 
   const [projectName, setProjectName] = useState(
     project?.name ?? "Untitled Project",
   );
 
-  // ========================================
   // PATTERN SIZE
-  // ========================================
 
   const [width, setWidth] = useState(
     project?.pattern_data?.width ?? project?.width ?? 100,
@@ -84,9 +74,7 @@ function NewProjectModal({
     project?.pattern_data?.height ?? project?.height ?? 80,
   );
 
-  // ========================================
   // FABRIC
-  // ========================================
 
   const [fabricCount, setFabricCount] = useState(project?.fabric_count ?? 14);
 
@@ -94,9 +82,7 @@ function NewProjectModal({
     project?.fabric_color ?? "Antique White",
   );
 
-  // ========================================
   // COLOR PALETTE
-  // ========================================
 
   const [selectedPalette, setSelectedPalette] = useState(
     project?.palette_id == null ? "all" : String(project.palette_id),
@@ -110,9 +96,7 @@ function NewProjectModal({
     loadPalettes,
   } = useColorPalettes();
 
-  // ========================================
   // PROJECT SAVE STATE
-  // ========================================
 
   const [isCreatingProject, setIsCreatingProject] = useState(false);
 
@@ -120,9 +104,7 @@ function NewProjectModal({
 
   const savingProjectRef = useRef(false);
 
-  // ========================================
   // CREATE PALETTE MODAL
-  // ========================================
 
   const [isCreatingPalette, setIsCreatingPalette] = useState(false);
   const [editingPaletteId, setEditingPaletteId] = useState<number | null>(null);
@@ -137,17 +119,13 @@ function NewProjectModal({
 
   const [paletteActionError, setPaletteActionError] = useState("");
 
-  // ========================================
   // SIZE CALCULATOR
-  // ========================================
 
   const widthInCm = (width / fabricCount) * 2.54;
 
   const heightInCm = (height / fabricCount) * 2.54;
 
-  // ========================================
   // SAVE NEW PALETTE
-  // ========================================
 
   const handlePaletteSave = async (palette: CustomPalette) => {
     await loadPalettes();
@@ -157,9 +135,7 @@ function NewProjectModal({
     setIsCreatingPalette(false);
   };
 
-  // ========================================
   // DELETE PALETTE
-  // ========================================
 
   const handleDeletePalette = async (paletteId: number) => {
     try {
@@ -187,9 +163,7 @@ function NewProjectModal({
     }
   };
 
-  // ========================================
   // CLOSE MODAL
-  // ========================================
 
   const handleClose = () => {
     if (savingProjectRef.current) {
@@ -199,9 +173,7 @@ function NewProjectModal({
     onClose();
   };
 
-  // ========================================
   // CREATE OR UPDATE PROJECT
-  // ========================================
 
   const handleCreatePattern = async () => {
     if (savingProjectRef.current) {
@@ -249,9 +221,7 @@ function NewProjectModal({
         palette_id: paletteId,
       };
 
-      // ========================================
       // UPDATE EXISTING PROJECT
-      // ========================================
 
       if (project) {
         const latestProject = await getProjectById(project.project_id);
@@ -307,9 +277,7 @@ function NewProjectModal({
         return;
       }
 
-      // ========================================
       // CREATE NEW PROJECT
-      // ========================================
 
       const newProject = await createProject(projectData);
 
@@ -332,9 +300,7 @@ function NewProjectModal({
     }
   };
 
-  // ========================================
   // ALL PALETTE OPTIONS
-  // ========================================
 
   const allPaletteOptions = [
     {
@@ -358,9 +324,7 @@ function NewProjectModal({
     (palette) => palette.palette_id === editingPaletteId,
   );
 
-  // ========================================
   // SHOW EDIT PALETTE MODAL
-  // ========================================
 
   if (editingPalette) {
     return (
@@ -376,9 +340,7 @@ function NewProjectModal({
     );
   }
 
-  // ========================================
   // SHOW CREATE PALETTE MODAL
-  // ========================================
 
   if (isCreatingPalette) {
     return (
@@ -389,9 +351,7 @@ function NewProjectModal({
     );
   }
 
-  // ========================================
   // RENDER
-  // ========================================
 
   return (
     <div className="new-project-overlay">

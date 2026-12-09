@@ -21,11 +21,7 @@ import {
 import type { Project } from "../types/project";
 
 import "../styles/HomePage.css";
-
-// ========================================
 // HOME PAGE
-// ========================================
-
 function HomePage() {
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
 
@@ -38,11 +34,7 @@ function HomePage() {
   const [projectError, setProjectError] = useState("");
 
   const duplicatingProjectsRef = useRef<Set<number>>(new Set());
-
-  // ========================================
   // PROJECT FILTERS
-  // ========================================
-
   const {
     searchQuery,
     setSearchQuery,
@@ -59,11 +51,7 @@ function HomePage() {
     totalCount,
     filteredCount,
   } = useProjectFilters(projects);
-
-  // ========================================
   // FETCH PROJECTS
-  // ========================================
-
   const loadProjects = useCallback(async () => {
     try {
       setProjectError("");
@@ -83,40 +71,24 @@ function HomePage() {
   useEffect(() => {
     void loadProjects();
   }, [loadProjects]);
-
-  // ========================================
   // OPEN CREATE MODAL
-  // ========================================
-
   const handleCreate = () => {
     setSelectedProject(null);
     setIsProjectModalOpen(true);
   };
-
-  // ========================================
   // OPEN EDIT MODAL
-  // ========================================
-
   const handleEdit = (project: Project) => {
     setSelectedProject(project);
     setIsProjectModalOpen(true);
   };
-
-  // ========================================
   // CLOSE PROJECT MODAL
-  // ========================================
-
   const handleCloseProjectModal = () => {
     setIsProjectModalOpen(false);
     setSelectedProject(null);
 
     void loadProjects();
   };
-
-  // ========================================
   // UPDATE PROJECT IN STATE
-  // ========================================
-
   const handleProjectUpdated = (updatedProject: Project) => {
     setProjects((currentProjects) => {
       const projectExists = currentProjects.some(
@@ -134,11 +106,7 @@ function HomePage() {
       );
     });
   };
-
-  // ========================================
   // DUPLICATE PROJECT
-  // ========================================
-
   const handleDuplicate = async (project: Project) => {
     const projectId = project.project_id;
 
@@ -182,11 +150,7 @@ function HomePage() {
       duplicatingProjectsRef.current.delete(projectId);
     }
   };
-
-  // ========================================
   // DELETE PROJECT
-  // ========================================
-
   const handleDelete = async (project: Project) => {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${project.name}"?`,
@@ -210,11 +174,7 @@ function HomePage() {
       setProjectError("Could not delete project.");
     }
   };
-
-  // ========================================
   // RENDER
-  // ========================================
-
   return (
     <>
       <Navbar />

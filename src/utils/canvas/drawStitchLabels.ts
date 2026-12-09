@@ -53,11 +53,7 @@ export function drawStitchLabels({
   const halfStitchCells = new Set(
     (pattern.halfStitches ?? []).map((stitch) => `${stitch.x},${stitch.y}`),
   );
-
-  // ========================================
   // FULL STITCH LABELS
-  // ========================================
-
   if (forceLabels || zoom >= 0.75) {
     ctx.font =
       settings.displayMode === "symbols" ? "bold 14px Arial" : "bold 9px Arial";
@@ -87,11 +83,7 @@ export function drawStitchLabels({
       }
     }
   }
-
-  // ========================================
   // HALF STITCH LABELS
-  // ========================================
-
   if (forceLabels || zoom >= 1.25) {
     ctx.font =
       settings.displayMode === "symbols" ? "bold 10px Arial" : "bold 7px Arial";

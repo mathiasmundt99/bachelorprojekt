@@ -5,10 +5,7 @@ import type {
   ReferenceImageMode,
 } from "../../types/referenceImage";
 
-// ========================================
 // TYPES
-// ========================================
-
 type ImageToolPanelProps = {
   referenceImage: ReferenceImage | null;
 
@@ -32,9 +29,7 @@ type ImageToolPanelProps = {
   onClose: () => void;
 };
 
-// ========================================
 // MATERIAL ICON
-// ========================================
 
 function MaterialIcon({ name }: { name: string }) {
   return (
@@ -44,10 +39,7 @@ function MaterialIcon({ name }: { name: string }) {
   );
 }
 
-// ========================================
 // COMPONENT
-// ========================================
-
 function ImageToolPanel({
   referenceImage,
   mode,
@@ -70,9 +62,7 @@ function ImageToolPanel({
   const transformDisabled =
     controlsDisabled || referenceImage?.locked || !referenceImage?.visible;
 
-  // ========================================
   // UPLOAD
-  // ========================================
 
   function openFilePicker() {
     fileInputRef.current?.click();
@@ -88,9 +78,7 @@ function ImageToolPanel({
     event.target.value = "";
   }
 
-  // ========================================
   // REMOVE
-  // ========================================
 
   function handleRemove() {
     if (!referenceImage) return;
@@ -102,15 +90,14 @@ function ImageToolPanel({
     }
   }
 
-  // ========================================
   // RENDER
-  // ========================================
 
   return (
     <div
       className="image-tool-popup tool-popup"
       role="region"
-      aria-label="Reference image settings">
+      aria-label="Reference image settings"
+    >
       {/* HEADER */}
 
       <div className="tool-popup-header">
@@ -126,7 +113,8 @@ function ImageToolPanel({
           title="Close image tool"
           aria-label="Close image tool"
           disabled={isDragging}
-          onClick={onClose}>
+          onClick={onClose}
+        >
           <MaterialIcon name="close" />
         </button>
       </div>
@@ -173,7 +161,8 @@ function ImageToolPanel({
         type="button"
         className="image-tool-upload"
         disabled={controlsDisabled}
-        onClick={openFilePicker}>
+        onClick={openFilePicker}
+      >
         <MaterialIcon name={referenceImage ? "image_search" : "upload"} />
 
         {loading
@@ -247,7 +236,8 @@ function ImageToolPanel({
                 }`}
                 aria-pressed={mode === "move"}
                 disabled={transformDisabled}
-                onClick={() => onModeChange("move")}>
+                onClick={() => onModeChange("move")}
+              >
                 <MaterialIcon name="open_with" />
                 Move
               </button>
@@ -259,7 +249,8 @@ function ImageToolPanel({
                 }`}
                 aria-pressed={mode === "resize"}
                 disabled={transformDisabled}
-                onClick={() => onModeChange("resize")}>
+                onClick={() => onModeChange("resize")}
+              >
                 <MaterialIcon name="resize" />
                 Resize
               </button>
@@ -271,7 +262,8 @@ function ImageToolPanel({
                 }`}
                 aria-pressed={referenceImage.locked}
                 disabled={controlsDisabled}
-                onClick={onToggleLock}>
+                onClick={onToggleLock}
+              >
                 <MaterialIcon
                   name={referenceImage.locked ? "lock" : "lock_open"}
                 />
@@ -283,7 +275,8 @@ function ImageToolPanel({
                 type="button"
                 className="image-tool-action"
                 disabled={controlsDisabled || referenceImage.locked}
-                onClick={onReset}>
+                onClick={onReset}
+              >
                 <MaterialIcon name="restart_alt" />
                 Reset
               </button>
@@ -312,7 +305,8 @@ function ImageToolPanel({
               aria-checked={referenceImage.visible}
               aria-label="Show reference image"
               disabled={controlsDisabled}
-              onClick={onToggleVisibility}>
+              onClick={onToggleVisibility}
+            >
               <MaterialIcon
                 name={referenceImage.visible ? "visibility" : "visibility_off"}
               />
@@ -329,7 +323,8 @@ function ImageToolPanel({
             type="button"
             className="image-tool-remove"
             disabled={controlsDisabled}
-            onClick={handleRemove}>
+            onClick={handleRemove}
+          >
             <MaterialIcon name="delete" />
             Remove image
           </button>

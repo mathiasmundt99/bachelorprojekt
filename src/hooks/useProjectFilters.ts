@@ -1,17 +1,9 @@
 import { useMemo, useState } from "react";
 
 import type { Project } from "../types/project";
-
-// ========================================
 // TYPES
-// ========================================
-
 export type ProjectSortOrder = "newest" | "oldest" | "name-asc" | "name-desc";
-
-// ========================================
 // PROJECT TIMESTAMP
-// ========================================
-
 function getProjectTimestamp(project: Project): number {
   const timestamp = project.updated_at ?? project.created_at;
 
@@ -23,20 +15,12 @@ function getProjectTimestamp(project: Project): number {
 
   return Number.isFinite(time) ? time : 0;
 }
-
-// ========================================
 // PROJECT FILTERS HOOK
-// ========================================
-
 export function useProjectFilters(projects: Project[]) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const [sortOrder, setSortOrder] = useState<ProjectSortOrder>("newest");
-
-  // ========================================
   // FILTER AND SORT PROJECTS
-  // ========================================
-
   const filteredProjects = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
@@ -75,19 +59,11 @@ export function useProjectFilters(projects: Project[]) {
       }
     });
   }, [projects, searchQuery, sortOrder]);
-
-  // ========================================
   // CLEAR SEARCH
-  // ========================================
-
   function clearSearch() {
     setSearchQuery("");
   }
-
-  // ========================================
   // RETURN
-  // ========================================
-
   return {
     searchQuery,
     setSearchQuery,

@@ -34,34 +34,18 @@ export function drawReferenceImage({
   }
 
   ctx.save();
-
-  // ========================================
   // CLIP IMAGE TO CANVAS
-  // ========================================
-
   ctx.beginPath();
 
   ctx.rect(0, 0, canvasWidth, canvasHeight);
 
   ctx.clip();
-
-  // ========================================
   // IMAGE OPACITY
-  // ========================================
-
   ctx.globalAlpha = Math.max(0, Math.min(1, referenceImage.opacity));
-
-  // ========================================
   // IMAGE QUALITY
-  // ========================================
-
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-
-  // ========================================
   // DRAW IMAGE
-  // ========================================
-
   ctx.drawImage(
     imageElement,
     referenceImage.x,

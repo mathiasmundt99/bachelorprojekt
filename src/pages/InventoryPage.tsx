@@ -93,11 +93,7 @@ function InventoryPage() {
   const [sort, setSort] = useState<SortOption>("number");
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-
-  // ========================================
   // SAVE TO LOCAL STORAGE
-  // ========================================
-
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(stash));
@@ -106,21 +102,13 @@ function InventoryPage() {
       // ikke tillader lokal lagring.
     }
   }, [stash]);
-
-  // ========================================
   // INVENTORY STATISTICS
-  // ========================================
-
   const totalColors = stash.length;
 
   const totalSkeins = stash.reduce((total, item) => total + item.quantity, 0);
 
   const lowStockCount = stash.filter((item) => item.runningLow).length;
-
-  // ========================================
   // DISPLAYED COLORS
-  // ========================================
-
   const displayedColors = useMemo(() => {
     const searchTerm = search.trim().toLowerCase();
 
@@ -155,11 +143,7 @@ function InventoryPage() {
         return a.code.localeCompare(b.code, undefined, { numeric: true });
       });
   }, [stash, search, filter, sort]);
-
-  // ========================================
   // CHANGE QUANTITY
-  // ========================================
-
   function changeQuantity(code: string, amount: number) {
     setStash((current) =>
       current.map((item) =>
@@ -172,11 +156,7 @@ function InventoryPage() {
       ),
     );
   }
-
-  // ========================================
   // TOGGLE RUNNING LOW
-  // ========================================
-
   function toggleRunningLow(code: string) {
     setStash((current) =>
       current.map((item) =>
@@ -189,11 +169,7 @@ function InventoryPage() {
       ),
     );
   }
-
-  // ========================================
   // ADD NEW COLORS
-  // ========================================
-
   function addColors(codes: string[]) {
     const validCodes = new Set(dmcColors.map((color) => color.code));
 
@@ -221,11 +197,7 @@ function InventoryPage() {
 
     setIsAddModalOpen(false);
   }
-
-  // ========================================
   // REMOVE FROM STASH
-  // ========================================
-
   function removeFromStash(code: string) {
     setStash((current) => current.filter((item) => item.code !== code));
   }

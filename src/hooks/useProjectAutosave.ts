@@ -4,17 +4,9 @@ import { updateProject } from "../services/projectService";
 
 import type { Pattern } from "../types/pattern";
 import type { CanvasSettings } from "../types/canvasSettings";
-
-// ========================================
 // CONSTANTS
-// ========================================
-
 const AUTOSAVE_DELAY = 1000;
-
-// ========================================
 // TYPES
-// ========================================
-
 export type ProjectSaveStatus = "saved" | "unsaved" | "saving" | "error";
 
 export type ProjectAutosaveData = {
@@ -38,11 +30,7 @@ type SaveSnapshot = {
   data: ProjectAutosaveData;
   serialized: string;
 };
-
-// ========================================
 // HELPERS
-// ========================================
-
 function createSnapshot(data: ProjectAutosaveData): SaveSnapshot {
   return {
     data,
@@ -62,28 +50,17 @@ function getSaveError(error: unknown): string {
 
   return "Could not save project changes.";
 }
-
-// ========================================
 // PROJECT AUTOSAVE
-// ========================================
-
 export function useProjectAutosave({
   projectId,
   data,
   paused = false,
 }: UseProjectAutosaveOptions) {
-  // ========================================
   // SAVE STATUS
-  // ========================================
-
   const [status, setStatus] = useState<ProjectSaveStatus>("saved");
 
   const [saveError, setSaveError] = useState("");
-
-  // ========================================
   // REFS
-  // ========================================
-
   const latestSnapshotRef = useRef<SaveSnapshot>(createSnapshot(data));
 
   const savedSnapshotRef = useRef(latestSnapshotRef.current.serialized);
@@ -95,11 +72,7 @@ export function useProjectAutosave({
   const mountedRef = useRef(false);
 
   const pausedRef = useRef(paused);
-
-  // ========================================
   // CLEAR AUTOSAVE TIMER
-  // ========================================
-
   const clearSaveTimer = useCallback(() => {
     if (timeoutRef.current !== null) {
       clearTimeout(timeoutRef.current);
@@ -107,19 +80,11 @@ export function useProjectAutosave({
       timeoutRef.current = null;
     }
   }, []);
-
-  // ========================================
   // CHECK FOR UNSAVED CHANGES
-  // ========================================
-
   const hasPendingChanges = useCallback(() => {
     return latestSnapshotRef.current.serialized !== savedSnapshotRef.current;
   }, []);
-
-  // ========================================
   // SAVE PROJECT
-  // ========================================
-
   const saveProject = useCallback((): Promise<boolean> => {
     // Reuse an existing save instead of starting
     // another database request.
@@ -194,11 +159,7 @@ export function useProjectAutosave({
 
     return savePromise;
   }, [projectId, hasPendingChanges]);
-
-  // ========================================
   // FLUSH PENDING CHANGES
-  // ========================================
-
   const flushSave = useCallback(async (): Promise<boolean> => {
     clearSaveTimer();
 
@@ -221,19 +182,11 @@ export function useProjectAutosave({
       }
     }
   }, [clearSaveTimer, saveProject, hasPendingChanges]);
-
-  // ========================================
   // RETRY FAILED SAVE
-  // ========================================
-
   const retrySave = useCallback(async () => {
     return flushSave();
   }, [flushSave]);
-
-  // ========================================
   // COMPONENT LIFECYCLE
-  // ========================================
-
   useEffect(() => {
     mountedRef.current = true;
 
@@ -243,11 +196,7 @@ export function useProjectAutosave({
       clearSaveTimer();
     };
   }, [clearSaveTimer]);
-
-  // ========================================
   // AUTOMATIC SAVE
-  // ========================================
-
   useEffect(() => {
     latestSnapshotRef.current = createSnapshot(data);
 
@@ -294,11 +243,7 @@ export function useProjectAutosave({
 
     return clearSaveTimer;
   }, [data, paused, clearSaveTimer, hasPendingChanges, saveProject]);
-
-  // ========================================
   // BEFORE UNLOAD
-  // ========================================
-
   useEffect(() => {
     if (status === "saved") {
       return;
@@ -320,11 +265,7 @@ export function useProjectAutosave({
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
   }, [status, hasPendingChanges]);
-
-  // ========================================
   // RETURN AUTOSAVE STATE
-  // ========================================
-
   return {
     status,
     saveError,

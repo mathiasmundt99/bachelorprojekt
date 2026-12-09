@@ -23,11 +23,7 @@ type ToolbarProps = {
   isResizing: boolean;
   isImageDragging: boolean;
 };
-
-// ========================================
 // TOOLS
-// ========================================
-
 const tools: {
   id: Tool;
   label: string;
@@ -61,11 +57,7 @@ const halfStitchDirections: {
   { id: "bottom-left", label: "Bottom left", symbol: "◣" },
   { id: "bottom-right", label: "Bottom right", symbol: "◢" },
 ];
-
-// ========================================
 // ICONS
-// ========================================
-
 function MaterialIcon({ name, size = 24 }: { name: string; size?: number }) {
   return (
     <span
@@ -103,11 +95,7 @@ function StitchTypesIcon() {
     </svg>
   );
 }
-
-// ========================================
 // TOOLBAR
-// ========================================
-
 function Toolbar({
   selectedTool,
   onToolChange,
