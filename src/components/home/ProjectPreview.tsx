@@ -4,7 +4,6 @@ import type { Project } from "../../types/project";
 import type { CanvasSettings } from "../../types/canvasSettings";
 
 import { drawPattern, CELL_SIZE } from "../../utils/canvas/drawPattern";
-
 import { createEmptyPattern } from "../../utils/canvas/createEmptyPattern";
 
 // PROPS
@@ -36,7 +35,6 @@ const fabricColors: Record<string, string> = {
 
 function ProjectPreview({ project }: ProjectPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const fabricColor =
@@ -47,7 +45,6 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
 
   useEffect(() => {
     const container = containerRef.current;
-
     const canvas = canvasRef.current;
 
     if (!container || !canvas) return;
@@ -63,7 +60,6 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
       if (!container || !canvas) return;
 
       const width = container.clientWidth;
-
       const height = container.clientHeight;
 
       if (width <= PREVIEW_PADDING * 2 || height <= PREVIEW_PADDING * 2) {
@@ -73,11 +69,9 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
       // PATTERN DIMENSIONS
 
       const patternWidth = pattern.width * CELL_SIZE;
-
       const patternHeight = pattern.height * CELL_SIZE;
 
       const availableWidth = width - PREVIEW_PADDING * 2;
-
       const availableHeight = height - PREVIEW_PADDING * 2;
 
       // FIT PATTERN
@@ -88,11 +82,9 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
       );
 
       const scaledWidth = patternWidth * zoom;
-
       const scaledHeight = patternHeight * zoom;
 
       const offsetX = (width - scaledWidth) / 2;
-
       const offsetY = (height - scaledHeight) / 2;
 
       // PREVIEW SETTINGS
@@ -101,7 +93,7 @@ function ProjectPreview({ project }: ProjectPreviewProps) {
 
       const settings: CanvasSettings = {
         displayMode: "colors",
-        showGrid: false,
+        showGrid,
         showMajorGrid: false,
         majorGridInterval: 10,
       };
