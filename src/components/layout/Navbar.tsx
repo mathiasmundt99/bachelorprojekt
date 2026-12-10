@@ -14,8 +14,6 @@ function Navbar() {
         </NavLink>
 
         <NavLink to="/Inventory">Thread stash</NavLink>
-
-        <NavLink to="/canvas">Canvas</NavLink>
       </nav>
     </header>
   );
